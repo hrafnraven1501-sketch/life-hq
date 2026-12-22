@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Blocks all network requests: your data cannot be sent anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Life HQ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Life HQ">
+<meta name="theme-color" content="#4f5bd5">
+<style>
+:root{--accent:#5b5bd6;--bg:#f3f4fa;--card:#fff;--text:#1b1f3a;--muted:#6b7090;--line:#e6e8f2;--soft:#eef0f8;--good:#0f9d74;--bad:#e5484d;--warn:#d97706;--pad:16px;--gap:16px;--fs:15px;--r:16px;--shadow:0 1px 2px #1b1f3a0d,0 6px 20px -8px #1b1f3a1f;--ring:color-mix(in srgb,var(--accent) 28%,transparent);--side:#14172e;--side2:#1d2142}
+:root[data-theme=dark]{--bg:#0c0e1d;--card:#151833;--text:#e9ebfa;--muted:#9aa0c4;--line:#262a4d;--soft:#1d2142;--good:#3ddc97;--bad:#ff6b6f;--warn:#fbbf24;--shadow:0 1px 2px #0006,0 8px 24px -10px #000a;--side:#0a0c1a;--side2:#151833}
+:root[data-density=compact]{--pad:9px;--gap:9px}:root[data-density=spacious]{--pad:20px;--gap:20px}
+*{box-sizing:border-box}html{font-size:var(--fs)}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;overflow-x:hidden}
+a{color:var(--accent)}h1{font-size:1.5rem;margin:0}h2{font-size:1.1rem;margin:0 0 8px}h3{font-size:.95rem;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px;width:100%;max-width:100%}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;accent-color:var(--accent);flex:none}
+input[type=color]{width:56px;padding:3px}textarea{min-height:76px;resize:vertical}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;min-height:40px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--soft)}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.danger{color:var(--bad)}
+.btn.sm{min-height:34px;padding:3px 9px;font-size:.85rem}.btn.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+.app{display:flex;min-height:100vh}
+aside{width:250px;flex:none;background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;overflow-y:auto;padding:12px 8px;z-index:30}
+aside .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.15rem;padding:4px 8px 12px}
+aside a,aside .navrow button{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;text-decoration:none;color:var(--text);min-height:40px}
+aside a:hover{background:var(--soft)}aside a.active{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-weight:600}
+.navrow{display:flex}.navrow a{flex:1}.navrow button{background:none;border:0;cursor:pointer;color:var(--muted)}
+aside .sub a{padding-left:42px;font-size:.92rem;min-height:36px}
+.ic{width:20px;text-align:center;flex:none}
+.collapsed aside{width:66px}.collapsed aside .lbl,.collapsed aside .sub,.collapsed aside .navrow button{display:none}
+.main{flex:1;min-width:0}
+header{position:sticky;top:0;z-index:20;display:flex;gap:8px;align-items:center;padding:10px 18px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+header .search{flex:1;max-width:420px}header .saved{margin-left:auto;font-size:.8rem;color:var(--muted);text-align:right}
+main{padding:18px;padding-bottom:110px;max-width:1500px;margin:0 auto}
+.pagehead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:var(--gap)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row>input,.row>select{width:auto}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:var(--gap);border-bottom:1px solid var(--line)}
+.tabs a{padding:9px 13px;text-decoration:none;color:var(--muted);white-space:nowrap;border-bottom:2px solid transparent}.tabs a.active{color:var(--accent);border-color:var(--accent);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:var(--pad);box-shadow:var(--shadow);min-width:0}
+.stack{display:flex;flex-direction:column;gap:var(--gap)}
+.grid{display:grid;gap:var(--gap);grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.stats{display:grid;gap:var(--gap);grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.stat small{display:block;color:var(--muted)}.stat b{font-size:1.35rem;overflow-wrap:anywhere}
+.dash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);grid-auto-flow:dense}
+.w2{grid-column:span 2}.w3{grid-column:span 3}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:.93rem}th,td{text-align:left;padding:calc(var(--pad)*.6) 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;white-space:nowrap}th button{background:none;border:0;padding:0;font-weight:600;cursor:pointer}td.num,th.num{text-align:right;white-space:nowrap}
+td{max-width:260px;overflow-wrap:break-word}td.acts{white-space:nowrap;max-width:none;width:1%}
+.muted{color:var(--muted)}.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}.small{font-size:.83rem}
+.chip{display:inline-block;padding:1px 8px;border-radius:99px;background:var(--soft);font-size:.8rem;margin:1px 2px 1px 0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.bar{height:8px;background:var(--soft);border-radius:9px;overflow:hidden;margin:4px 0}.bar i{display:block;height:100%;background:var(--accent)}.bar.over i{background:var(--bad)}.bar.near i{background:var(--warn)}
+ul.plain{list-style:none;margin:0;padding:0}ul.plain li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}ul.plain li:last-child{border:0}
+.grow{flex:1;min-width:0;overflow-wrap:anywhere}.done .title{text-decoration:line-through;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:26px}
+.kanban{display:flex;gap:var(--gap);overflow-x:auto;padding-bottom:8px;align-items:flex-start}
+.col{flex:0 0 260px;background:var(--soft);border-radius:12px;padding:8px;min-height:120px}.col>.card{margin-top:8px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.cal>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:104px;padding:4px;min-width:0;cursor:pointer}
+.cal>.dh{min-height:0;text-align:center;color:var(--muted);font-weight:600;cursor:default}.cal .other{opacity:.45}.cal .today .num{background:var(--accent);color:#fff;border-radius:99px;padding:0 7px}
+.ev{display:block;width:100%;text-align:left;border:0;border-left:3px solid var(--accent);background:var(--soft);border-radius:4px;font-size:.76rem;padding:2px 4px;margin-top:3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer}
+.week{display:grid;grid-template-columns:repeat(7,minmax(130px,1fr));gap:6px}
+#fab{position:fixed;right:22px;bottom:22px;width:60px;height:60px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:32px;line-height:1;box-shadow:0 6px 18px #0005;cursor:pointer;z-index:25}
+.overlay{position:fixed;inset:0;background:#0007;z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal{background:var(--card);border-radius:14px;width:min(640px,100%);max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;box-shadow:0 20px 50px #0006}
+.modal>form,.modal>.body{display:flex;flex-direction:column;min-height:0}
+.mh,.mf{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}.mf{border-top:1px solid var(--line);border-bottom:0;justify-content:flex-end;flex-wrap:wrap}
+.mb{padding:14px 16px;overflow-y:auto}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:3px;min-width:0}.field>span{font-size:.85rem;color:var(--muted)}.field.full{grid-column:1/-1}
+.subrow{display:flex;gap:6px;align-items:center;margin-bottom:5px}
+.checks{display:flex;flex-wrap:wrap;gap:10px}.checks label{display:flex;gap:5px;align-items:center}
+.err{color:var(--bad);font-size:.85rem;min-height:1em}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:70;display:flex;flex-direction:column;gap:6px;width:min(420px,90vw)}
+.toast{background:var(--text);color:var(--bg);padding:10px 14px;border-radius:10px;box-shadow:0 4px 14px #0004}
+.banner{background:var(--bad);color:#fff;padding:10px 18px}
+.editor{min-height:320px;border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--card);overflow-wrap:anywhere}
+.split{display:grid;grid-template-columns:240px minmax(0,1fr) ;gap:var(--gap);align-items:start}
+.chart{width:100%;height:auto;display:block}.chart text{fill:var(--muted);font-size:11px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.83rem;margin-top:6px}
+.donut{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.donut svg{width:150px;height:150px;flex:none}
+.scrim{display:none}.menu-btn{display:none}
+@media(max-width:1023px){
+ aside{position:fixed;left:0;transform:translateX(-105%);transition:transform .2s;width:270px!important}
+ .collapsed aside .lbl{display:inline}.collapsed aside .sub{display:block}.collapsed aside .navrow button{display:flex}
+ .navopen aside{transform:none}.navopen .scrim{display:block;position:fixed;inset:0;background:#0006;z-index:28}
+ .menu-btn{display:inline-flex}.collapse-btn{display:none!important}
+ .dash{grid-template-columns:repeat(2,minmax(0,1fr))}.w3{grid-column:span 2}
+ .split{grid-template-columns:200px minmax(0,1fr)}
+ .btn,.btn.sm{min-height:42px}
+}
+@media(max-width:700px){.dash,.form,.split{grid-template-columns:minmax(0,1fr)}.w2,.w3{grid-column:auto}header{padding:8px}header .saved{display:none}main{padding:10px 10px 110px}.cal>div{min-height:66px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{aside,header,#fab{display:none!important}}
+
+/* ===== DESIGN LAYER v2 ===== */
+body{background:radial-gradient(1200px 500px at 85% -10%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 60%),var(--bg);letter-spacing:-.005em}
+h1{font-size:1.65rem;font-weight:750;letter-spacing:-.025em}h2{font-weight:650}
+input,select,textarea{border-radius:10px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px var(--ring)}
+.btn{border-radius:10px;font-weight:550;transition:background .15s,transform .1s,box-shadow .15s,border-color .15s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 70%,#c026d3));border:0;box-shadow:0 4px 14px -4px var(--accent)}
+.btn.primary:hover{filter:brightness(1.08);box-shadow:0 6px 18px -4px var(--accent)}
+.btn.on{background:color-mix(in srgb,var(--accent) 12%,transparent);border-color:transparent}
+.card{border-radius:var(--r);transition:box-shadow .2s,transform .2s,border-color .2s}
+.dash>.card:hover,.grid>.card:hover,.stats>.card:hover{transform:translateY(-2px);box-shadow:0 12px 28px -12px #1b1f3a38;border-color:color-mix(in srgb,var(--accent) 30%,var(--line))}
+/* sidebar: always dark for contrast */
+aside{background:linear-gradient(180deg,var(--side),var(--side2));border-right:0;color:#c9cdf0}
+aside .brand{color:#fff;font-size:1.2rem;padding:8px 10px 18px}
+aside .brand .ic{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(135deg,var(--accent),#c026d3);box-shadow:0 6px 16px -4px var(--accent);font-size:15px;color:#fff}
+aside a,aside .navrow button{color:#b8bde6;border-radius:11px;transition:background .15s,color .15s,transform .15s}
+aside a:hover{background:#ffffff14;color:#fff}
+aside a.active{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 85%,#000),color-mix(in srgb,var(--accent) 60%,#c026d3));color:#fff;box-shadow:0 6px 16px -6px var(--accent)}
+.sub a.active{background:#ffffff1c!important;box-shadow:none!important}
+aside hr{border-top-color:#ffffff1c!important;margin:10px 6px}
+aside .sub{margin:2px 0 6px 18px;border-left:1px solid #ffffff1f}aside .sub a{padding-left:16px}
+.ic{font-size:1.05rem}
+header{background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+header .search{border-radius:99px;padding-left:16px;background:var(--card)}
+#bell{border-radius:99px}
+main{animation:rise .25s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* tabs as pills */
+.tabs{border:0;gap:6px;padding:4px;background:var(--soft);border-radius:14px;width:max-content;max-width:100%}
+.tabs a{border:0;border-radius:10px;padding:7px 14px;transition:background .15s,color .15s}
+.tabs a:hover{color:var(--text)}.tabs a.active{background:var(--card);color:var(--accent);box-shadow:0 1px 3px #1b1f3a1f}
+/* stats */
+.stat{position:relative;overflow:hidden;padding-top:calc(var(--pad) + 4px)}
+.stat::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 40%,#c026d3))}
+.stats>.stat:nth-child(5n+2)::before{background:linear-gradient(90deg,#0f9d74,#34d399)}
+.stats>.stat:nth-child(5n+3)::before{background:linear-gradient(90deg,#e5484d,#fb923c)}
+.stats>.stat:nth-child(5n+4)::before{background:linear-gradient(90deg,#d97706,#fbbf24)}
+.stats>.stat:nth-child(5n+5)::before{background:linear-gradient(90deg,#0ea5e9,#6366f1)}
+.stat small{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;font-weight:600}.stat b{font-size:1.5rem;letter-spacing:-.02em}
+/* progress */
+.bar{height:10px;border-radius:99px}.bar i{border-radius:99px;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#c026d3));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.bar.over i{background:linear-gradient(90deg,#e5484d,#fb923c)}.bar.near i{background:linear-gradient(90deg,#d97706,#fbbf24)}
+.chip{background:color-mix(in srgb,var(--accent) 11%,transparent);color:color-mix(in srgb,var(--accent) 80%,var(--text));font-weight:550;padding:2px 10px}
+/* tables */
+table{border-collapse:separate;border-spacing:0}th{font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;background:var(--soft);position:sticky;top:0}
+th:first-child{border-radius:10px 0 0 10px}th:last-child{border-radius:0 10px 10px 0}th,td{border-bottom:1px solid var(--line)}th{border-bottom:0}
+tbody tr{transition:background .12s}tbody tr:hover{background:color-mix(in srgb,var(--accent) 5%,transparent)}
+ul.plain li{transition:background .12s;border-radius:8px;padding-left:4px;padding-right:4px}ul.plain li:hover{background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.row .btn.sm[data-act=del]:hover,.btn.danger:hover{background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.acts .btn{border-color:transparent;background:transparent;opacity:.6}.acts .btn:hover,tr:hover .acts .btn{opacity:1}
+.done .title{opacity:.6}
+input[type=checkbox]{border-radius:6px;cursor:pointer}
+/* kanban */
+.col{background:color-mix(in srgb,var(--soft) 80%,transparent);border:1px dashed var(--line);border-radius:14px}.col h3{padding:4px 6px 0;font-size:.82rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.col>.card{cursor:grab;padding:12px}.col>.card:active{cursor:grabbing}
+/* calendar */
+.cal{border-radius:14px;box-shadow:var(--shadow)}.cal>div{transition:background .12s}.cal>div:not(.dh):hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.cal .today{background:color-mix(in srgb,var(--accent) 8%,transparent)}.cal .today .num{background:var(--accent)}
+.ev{border-radius:6px;background:color-mix(in srgb,var(--accent) 10%,var(--card));transition:transform .1s}.ev:hover{transform:translateX(2px)}
+/* modal & toast */
+.overlay{background:#0a0c1ab3;backdrop-filter:blur(5px);animation:fade .15s both}
+.modal{border-radius:20px;animation:pop .2s cubic-bezier(.2,.9,.3,1.2) both;border:1px solid var(--line)}
+@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}}
+.mh{border-bottom:1px solid var(--line);padding:16px 20px}.mf{padding:14px 20px;background:color-mix(in srgb,var(--soft) 60%,transparent);border-radius:0 0 20px 20px}.mb{padding:18px 20px}
+.toast{background:var(--side);color:#fff;border-radius:14px;border-left:4px solid var(--good);animation:slide .25s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes slide{from{opacity:0;transform:translateY(16px)}}
+/* FAB */
+#fab{width:auto;min-width:60px;height:60px;padding:0 20px;border-radius:99px;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#c026d3));display:flex;align-items:center;gap:8px;font-size:30px;box-shadow:0 10px 28px -6px var(--accent);transition:transform .15s,box-shadow .15s}
+#fab::after{content:"Add task";font-size:.95rem;font-weight:600;max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .25s}
+#fab:hover{transform:translateY(-3px)}#fab:hover::after{max-width:90px}
+/* dashboard hero & widgets */
+.hero{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:24px 26px;margin-bottom:var(--gap);border-radius:20px;color:#fff;background:radial-gradient(600px 200px at 90% 0,#ffffff30,transparent 60%),linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#c026d3));box-shadow:0 16px 36px -14px var(--accent)}
+.hero h1{color:#fff;font-size:1.8rem}.hero p{margin:4px 0 0;opacity:.9}.hero .btn{background:#ffffff26;border-color:#ffffff40;color:#fff;backdrop-filter:blur(6px)}.hero .btn:hover{background:#ffffff40}.hero .btn.primary{background:#fff;color:var(--accent);box-shadow:none}
+.hero .pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.hero .pills span{background:#ffffff26;padding:4px 12px;border-radius:99px;font-size:.85rem;font-weight:550}
+.wic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--accent) 12%,transparent);margin-right:8px;font-size:.95rem}
+.dash h2{display:flex;align-items:center;margin-bottom:10px}
+.empty{padding:34px 16px}.empty .big{font-size:2.2rem;display:block;margin-bottom:6px;filter:saturate(.8)}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}.swatch{width:34px;height:34px;min-height:0;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);cursor:pointer;padding:0}.swatch.on{box-shadow:0 0 0 3px var(--text)}
+.collapsed aside .brand .lbl{display:none}
+@media(max-width:700px){.hero{padding:18px}#fab::after{display:none}#fab{width:60px;padding:0;justify-content:center}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside aria-label="Main navigation"><div class="brand"><span class="ic">◆</span><span class="lbl">Life HQ</span></div><nav id="nav"></nav></aside>
+<div class="scrim"></div>
+<div class="main">
+<div id="banner" class="banner" role="alert" hidden></div>
+<header>
+<button class="btn menu-btn" data-act="menu" aria-label="Open menu">☰</button>
+<button class="btn collapse-btn" data-act="collapse" aria-label="Collapse or expand sidebar">⇤</button>
+<input type="search" id="top" class="search" placeholder="Search everything ( / )" aria-label="Global search">
+<span class="saved" id="saved" aria-live="polite"></span>
+<a class="btn" id="bell" href="#alerts" aria-label="Notifications">🔔</a>
+</header>
+<main id="view"></main>
+</div>
+</div>
+<button id="fab" data-act="fab" aria-label="Quick add" title="Quick add (Q)">+</button>
+<div id="toasts" aria-live="polite"></div>
+<noscript>Life HQ needs JavaScript turned on.</noscript>
+<script>
+"use strict";
+(()=>{
+/* ===== CORE: utilities =====
+   STORAGE ARCHITECTURE: all data lives in one versioned JSON document in localStorage
+   (key "lifehq.data"). Chosen over IndexedDB because writes are synchronous (nothing is lost
+   if the tab closes right after a change) and it works when index.html is opened from disk.
+   Money is stored as INTEGER minor units (cents) - never as floating point.
+   Account balances are never stored: they are always derived from transactions.
+   To add cloud sync later, replace Store.read / Store.write and merge records by id + updated. */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const pad2=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+const today=()=>iso(new Date());
+const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
+const addMonths=(s,n,anchor)=>{const d=pd(s),day=anchor||d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return iso(d)};
+const daysBetween=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const isDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')&&iso(pd(s))===s;
+const weekStart=s=>addDays(s,-((pd(s).getDay()+6)%7));
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+function fdate(s){if(!isDate(s))return '';const [y,m,d]=s.split('-');const f=S.settings.dateFormat;
+  return f==='DD/MM/YYYY'?`${d}/${m}/${y}`:f==='MM/DD/YYYY'?`${m}/${d}/${y}`:f==='YYYY-MM-DD'?s:`${+d} ${MONTHS[m-1]} ${y}`}
+/* "1,234.56" -> 123456 using string maths only */
+function parseMoney(str){const m=String(str).replace(/[,\s]/g,'').match(/^(-)?(\d{0,12})(?:\.(\d{0,2}))?$/);
+  if(!m||(!m[2]&&!m[3]))return null;const v=Number(m[2]||0)*100+Number((m[3]||'').padEnd(2,'0'));return m[1]?-v:v}
+const moneyStr=c=>(c<0?'-':'')+Math.floor(Math.abs(c)/100)+'.'+pad2(Math.abs(c)%100);
+function money(c,cur){c=Math.round(c||0);const [i,f]=moneyStr(Math.abs(c)).split('.');
+  return (c<0?'-':'')+String(cur||S.settings.currency).replace(/[<>&"']/g,'')+' '+i.replace(/\B(?=(\d{3})+(?!\d))/g,',')+'.'+f}
+const sum=(a,f)=>a.reduce((t,x)=>t+(f(x)||0),0);
+const pct=(a,b)=>b>0?Math.round(a*100/b):0;
+const bar=(p,warn)=>`<div class="bar ${warn&&p>100?'over':warn&&p>=80?'near':''}" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></div>`;
+const safeUrl=u=>/^(https?:\/\/|mailto:)/i.test(u||'')?u:'';
+const safeColor=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#8a94a6';
+
+/* ===== CORE: storage & state ===== */
+const KEY='lifehq.data', SCHEMA=1;
+const COLLS=['subjects','chapters','assessments','sessions','timetable','revisions','accounts','categories','transactions','budgets','savings','contribs','recurring','reconciliations','goals','habits','challenges','projects','tasks','events','folders','notes','shopping','wishlist','records'];
+let S=null, locked='';
+function freshState(){
+  const hues=['#e0704f','#4f5bd5','#2f9e74','#d9a21b','#8b5cd6','#2f7fc1','#c94f7c','#6b7a90'];
+  const cat=(name,kind,colour,icon,i)=>({id:uid()+i,name,kind,colour:hues[i%8],icon,order:i,created:Date.now(),updated:Date.now()});
+  const data={};COLLS.forEach(c=>data[c]=[]);
+  [['Food','🍜'],['Transportation','🚌'],['Education','📚'],['Shopping','🛍'],['Entertainment','🎬'],['Accommodation','🏠'],['Bills','🧾'],['Personal expenses','👤']].forEach((c,i)=>data.categories.push(cat(c[0],'expense','#e0704f',c[1],i)));
+  ['Allowance','Salary','Business income','Freelance income','Gifts','Other income'].forEach((n,i)=>data.categories.push(cat(n,'income','#2f9e74','💰',20+i)));
+  return {app:'lifehq',schema:SCHEMA,meta:{savedAt:null,lastBackup:null,dismissed:{}},data,modules:[],records:{},templates:[],settings:defaultSettings()};
+}
+function defaultSettings(){return {theme:'light',accent:'#5b5bd6',density:'normal',fontSize:15,collapsed:false,collapseDefault:false,currency:'RM',dateFormat:'D MMM YYYY',rates:{},retention:30,
+  nav:[],widgets:['clock','quick','priorities','tasks','deadlines','events','study','finance','expenses','savings','projects','goals','habits','notes'].map(t=>({id:'w_'+t,type:t,size:1,hidden:false,limit:5})),
+  lists:{priorities:['Low','Medium','High','Urgent'],taskStatuses:['To do','In progress','Done'],taskCategories:['Personal','Study','Work'],taskLists:['Inbox','This week','Someday'],
+    paymentMethods:['Cash','Debit card','Credit card','Bank transfer','E-wallet'],eventCategories:['Event','Appointment','Deadline','Study session','Project milestone'],
+    goalCategories:['Personal','Academic','Financial','Health'],assessmentTypes:['Assignment','Quiz','Test','Examination','Group project'],shoppingCategories:['Groceries','Study','Personal'],recordCategories:['Documents','Possessions','Collections']},
+  doneStatus:'Done',accountTypes:['Savings account','Current account','Cash wallet','E-wallet','Fixed deposit','Investment account','Credit card','Loan','Other'].map(n=>({name:n,liquid:!['Fixed deposit','Investment account','Credit card','Loan'].includes(n),liability:['Credit card','Loan'].includes(n)})),
+  customFields:{},views:{},hiddenTabs:{},tabNames:{},finStats:['available','income','expense','net','savings','assets','liabilities','networth'],finCharts:['ie','cat','trend','accounts','savings','budgets','flow','sources']}}
+/* Migrations run in order; each takes version n to n+1. Never delete user data here. */
+const MIGRATIONS={};
+function migrate(o){if(o.schema>SCHEMA)throw new Error('This data was made by a newer version of Life HQ. Open it with that version.');
+  while(o.schema<SCHEMA){if(!MIGRATIONS[o.schema])throw new Error('No upgrade path from data version '+o.schema);MIGRATIONS[o.schema](o);o.schema++}return o}
+/* Fill in anything missing without touching existing values. */
+function normalise(o){const f=freshState();o.data=o.data||{};COLLS.forEach(c=>o.data[c]=o.data[c]||[]);o.meta={...f.meta,...o.meta};o.modules=o.modules||[];o.records=o.records||{};o.templates=o.templates||[];
+  const d=defaultSettings(),s=o.settings||{};o.settings={...d,...s,lists:{...d.lists,...s.lists}};
+  o.settings.widgets=o.settings.widgets.map(w=>({...w,size:[1,2,3].includes(w.size)?w.size:1,limit:Math.max(1,Math.min(50,Number(w.limit)||5))}));return o}
+function validateData(o){
+  if(!o||typeof o!=='object'||o.app!=='lifehq')return 'This is not a Life HQ backup file.';
+  if(!Number.isInteger(o.schema)||o.schema<1)return 'The backup has no valid version number.';
+  if(o.schema>SCHEMA)return 'This backup comes from a newer version of Life HQ.';
+  if(!o.data||typeof o.data!=='object')return 'The backup has no data section.';
+  const bad=a=>!Array.isArray(a)||a.some(r=>!r||typeof r!=='object'||!/^[\w-]+$/.test(r.id||''));
+  for(const [k,a] of Object.entries(o.data))if(bad(a))return 'Damaged records in "'+k+'".';
+  if(o.modules&&(bad(o.modules)||o.modules.some(m=>!Array.isArray(m.fields)||m.fields.some(f=>!/^\w+$/.test(f.k||'')))))return 'Damaged custom module definitions.';
+  for(const a of Object.values(o.records||{}))if(bad(a))return 'Damaged custom module records.';
+  const st=o.settings||{},fieldsBad=a=>!Array.isArray(a)||a.some(f=>!f||!/^\w+$/.test(f.k||''));
+  if(Object.values(st.customFields||{}).some(fieldsBad)||(o.templates&&(bad(o.templates)||o.templates.some(t=>fieldsBad(t.fields)))))return 'Damaged field definitions.';
+  if(Object.values(st.lists||{}).some(l=>!Array.isArray(l)||l.some(x=>typeof x!=='string'))||(st.widgets&&!Array.isArray(st.widgets)))return 'Damaged settings.';
+  for(const t of o.data.transactions||[])if(!Number.isSafeInteger(t.amount))return 'A transaction has an invalid amount.';
+  return ''}
+const Store={read:k=>localStorage.getItem(k||KEY),write:(v,k)=>localStorage.setItem(k||KEY,v)};
+function load(){
+  let raw;try{raw=Store.read()}catch(e){S=freshState();locked='Your browser is blocking storage, so nothing can be saved. Turn off private browsing or allow site data, then reload.';return}
+  if(!raw){S=freshState();return}
+  try{const o=JSON.parse(raw),err=validateData(o);if(err)throw new Error(err);
+    if(o.schema<SCHEMA)Store.write(raw,'lifehq.premigration.'+o.schema);
+    S=normalise(migrate(o))}
+  catch(e){S=freshState();locked='Saved data could not be read ('+e.message+'). It has NOT been changed. Download it from Settings → Data before doing anything else.'}
+}
+function save(){
+  if(locked)return false;
+  const prev=S.meta.savedAt;S.meta.savedAt=Date.now();
+  try{Store.write(JSON.stringify(S));saveError='';}
+  catch(e){S.meta.savedAt=prev;saveError='NOT SAVED: browser storage is full or blocked. Export a backup now (Settings → Data), then empty the recycle bin or remove restore points.'}
+  paintStatus();return !saveError}
+let saveError='';
+function paintStatus(){const e=$('#saved');if(e)e.textContent=saveError?'⚠ Not saved':locked?'⚠ Saving off':S.meta.savedAt?'Saved '+new Date(S.meta.savedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}):'Nothing to save yet';
+  const b=$('#banner');if(b){b.hidden=!(saveError||locked);b.textContent=saveError||locked}}
+
+/* ===== CORE: data access ===== */
+const all=c=>c.startsWith('m:')?(S.records[c.slice(2)]=S.records[c.slice(2)]||[]):S.data[c];
+const live=c=>all(c).filter(r=>!r.deletedAt&&!r.archived).sort((a,b)=>(a.order||0)-(b.order||0));
+const kept=c=>all(c).filter(r=>!r.deletedAt);
+const byId=(c,id)=>all(c).find(r=>r.id===id);
+function put(c,vals,id){const now=Date.now();let r=id&&byId(c,id);
+  if(r)Object.assign(r,vals,{updated:now});else{r={id:uid(),created:now,order:now,...vals,updated:now};all(c).push(r)}
+  save();return r}
+/* Children that go to the recycle bin (and come back) together with their parent. */
+const CASCADE={subjects:[['chapters','subject'],['assessments','subject']],savings:[['contribs','goal']],folders:[['folders','parent']],categories:[['categories','parent']]};
+function trash(c,id,stamp=Date.now(),group=uid()){const r=byId(c,id);if(!r||r.deletedAt)return;r.deletedAt=stamp;r.group=group;
+  (CASCADE[c]||[]).forEach(([cc,k])=>kept(cc).filter(x=>x[k]===id).forEach(x=>trash(cc,x.id,stamp,group)));save()}
+const everyColl=()=>[...COLLS,...S.modules.map(m=>'m:'+m.id)];
+function restore(c,id){const r=byId(c,id);if(!r)return;const g=r.group;everyColl().forEach(cc=>all(cc).forEach(x=>{if(x.group===g&&g){delete x.deletedAt;delete x.group}}));delete r.deletedAt;save()}
+function purge(c,id){const a=all(c),i=a.findIndex(r=>r.id===id);if(i>=0)a.splice(i,1);save()}
+function purgeExpired(){const cut=Date.now()-S.settings.retention*864e5;let n=0;everyColl().forEach(c=>{const a=all(c);for(let i=a.length-1;i>=0;i--)if(a[i].deletedAt&&a[i].deletedAt<cut){a.splice(i,1);n++}});
+  S.modules=S.modules.filter(m=>!(m.deletedAt&&m.deletedAt<cut));if(n)save();return n}
+
+/* ===== CORE: finance maths (single source of truth) ===== */
+const curOf=accId=>byId('accounts',accId)?.currency||S.settings.currency;
+/* Convert to the main currency. Returns null when no exchange rate has been entered. */
+function toBase(c,cur){if(!cur||cur===S.settings.currency)return c;const r=Number(S.settings.rates[cur]);return r>0?Math.round(c*r):null}
+const txns=()=>kept('transactions'); /* archived transactions still count; deleted ones do not */
+function effect(t,accId){let v=0;
+  if(t.type==='transfer'){if(t.account===accId)v-=t.amount;if(t.toAccount===accId)v+=t.toAmount||t.amount}
+  else if(t.account===accId)v=t.type==='expense'?-t.amount:t.amount;return v}
+const balance=(a,upTo)=>(a.start||0)+sum(txns().filter(t=>!upTo||t.date<=upTo),t=>effect(t,a.id));
+/* Income/expense totals: transfers and adjustments are excluded; refunds reduce expenses. */
+function totals(list){let inc=0,exp=0,missing=false;list.forEach(t=>{if(t.type==='transfer'||t.type==='adjustment')return;const v=toBase(t.amount,curOf(t.account));
+  if(v===null){missing=true;return}if(t.type==='income')inc+=v;else if(t.type==='expense')exp+=v;else exp-=v});return {inc,exp,net:inc-exp,missing}}
+function periodOf(b,ref=today()){const d=pd(ref),y=d.getFullYear(),m=d.getMonth();
+  if(b.period==='Weekly'){const s=weekStart(ref);return [s,addDays(s,6)]}
+  if(b.period==='Annual')return [y+'-01-01',y+'-12-31'];
+  if(b.period==='Custom')return [b.from||'0000-01-01',b.to||'9999-12-31'];
+  return [iso(new Date(y,m,1)),iso(new Date(y,m+1,0))]}
+function budgetUse(b){const [f,t]=periodOf(b);const list=txns().filter(x=>x.date>=f&&x.date<=t&&(x.type==='expense'||x.type==='refund')&&(!b.category||x.category===b.category||x.subcategory===b.category));
+  const spent=totals(list).exp;return {spent,left:b.amount-spent,p:pct(spent,b.amount),from:f,to:t}}
+const savedOf=g=>(g.start||0)+sum(kept('contribs').filter(c=>c.goal===g.id),c=>c.amount);
+function position(){let assets=0,liab=0,avail=0,missing=false;kept('accounts').forEach(a=>{const v=toBase(balance(a),a.currency);if(v===null){missing=true;return}
+  const t=S.settings.accountTypes.find(x=>x.name===a.type)||{liquid:true};if(v>=0)assets+=v;else liab-=v;if(t.liquid&&!t.liability)avail+=v});
+  return {assets,liab,avail,net:assets-liab,savings:sum(live('savings'),savedOf),missing}}
+const FREQ=['Weekly','Every 2 weeks','Monthly','Quarterly','Yearly'];
+const nextAfter=(d,f,anchor)=>f==='Weekly'?addDays(d,7):f==='Every 2 weeks'?addDays(d,14):addMonths(d,f==='Quarterly'?3:f==='Yearly'?12:1,anchor);
+const monthlyCost=r=>Math.round(r.amount*({Weekly:52,'Every 2 weeks':26,Monthly:12,Quarterly:4,Yearly:1}[r.freq]||12)/12);
+/* Posting is idempotent: one transaction per (recurring item, due date). */
+function postRecurring(r){if(!r.account||!isDate(r.next))return false;const key=r.id+'|'+r.next;
+  if(!all('transactions').some(t=>t.recurKey===key)&&r.amount>0)put('transactions',{title:r.name,amount:r.amount,date:r.next,type:r.type||'expense',account:r.account,category:r.category||'',recurKey:key,notes:'Recurring'});
+  put('recurring',{anchor:r.anchor||pd(r.next).getDate(),next:nextAfter(r.next,r.freq,r.anchor||pd(r.next).getDate())},r.id);return true}
+function autoPost(){let n=0;live('recurring').filter(r=>r.auto&&r.status!=='Paused'&&r.status!=='Cancelled').forEach(r=>{let i=0;while(isDate(r.next)&&r.next<=today()&&i++<120&&postRecurring(r))n++});return n}
+
+/* ===== DATA MODEL: one definition per record type drives forms, tables, cards, search and CSV ===== */
+const L=n=>()=>S.settings.lists[n];
+const F=(k,l,t='text',o={})=>({k,l,t,...o});
+const CUR=()=>[...new Set([S.settings.currency,...Object.keys(S.settings.rates),...kept('accounts').map(a=>a.currency).filter(Boolean)])];
+const typeIs=(...a)=>v=>a.includes(v.type);
+const SCH={
+ tasks:{one:'Task',ic:'☑',f:[F('title','Task title','text',{req:1,full:1}),F('description','Description','long',{full:1}),F('due','Due date','date'),F('priority','Priority','select',{opts:L('priorities'),def:'Medium'}),
+   F('category','Category','select',{opts:L('taskCategories')}),F('list','Task list','select',{opts:L('taskLists'),def:()=>S.settings.lists.taskLists[0]}),F('status','Status','select',{opts:L('taskStatuses'),def:()=>S.settings.lists.taskStatuses[0]}),
+   F('module','Related module','select',{opts:()=>['Study','Finance','Personal Development','Projects','Calendar','Notes','Inventory',...S.modules.filter(m=>!m.deletedAt).map(m=>m.name)]}),
+   F('project','Related project','ref',{coll:'projects'}),F('subject','Related subject','ref',{coll:'subjects'}),F('subtasks','Subtasks','subtasks',{full:1}),F('focus','Show in today’s priorities','check')]},
+ subjects:{one:'Subject',ic:'📘',f:[F('name','Subject name','text',{req:1}),F('code','Subject code'),F('description','Description','long',{full:1}),F('colour','Colour','color',{def:'#4f5bd5'}),F('semester','Semester'),F('lecturer','Lecturer'),F('credits','Credit hours','number'),F('target','Target grade'),F('status','Status','select',{opts:()=>['Active','Completed','Dropped','Planned'],def:'Active'}),F('notes','Notes','long',{full:1})]},
+ chapters:{one:'Chapter',ic:'📑',f:[F('name','Chapter name','text',{req:1}),F('number','Chapter number','number'),F('subject','Subject','ref',{coll:'subjects',req:1}),F('status','Completion status','select',{opts:()=>['Not started','In progress','Completed'],def:'Not started'}),F('priority','Priority','select',{opts:L('priorities')}),F('difficulty','Difficulty','select',{opts:()=>['Easy','Moderate','Hard']}),F('revision','Next revision date','date'),F('description','Description','long',{full:1}),F('topics','Topics / subtopics','subtasks',{full:1}),F('notes','Study notes','long',{full:1})]},
+ assessments:{one:'Assessment',ic:'📝',f:[F('title','Title','text',{req:1}),F('kind','Type','select',{opts:L('assessmentTypes'),def:'Assignment'}),F('subject','Subject','ref',{coll:'subjects'}),F('deadline','Deadline / date','date'),F('priority','Priority','select',{opts:L('priorities')}),F('status','Status','select',{opts:()=>['Not started','In progress','Submitted','Graded'],def:'Not started'}),F('marks','Marks obtained','number'),F('total','Total marks','number'),F('weight','Weightage %','number'),F('description','Description','long',{full:1}),F('notes','Notes','long',{full:1})]},
+ sessions:{one:'Study session',ic:'⏱',f:[F('title','What to study','text',{req:1}),F('subject','Subject','ref',{coll:'subjects'}),F('chapter','Chapter','ref',{coll:'chapters'}),F('date','Date','date',{def:today,req:1}),F('time','Start time','time'),F('minutes','Minutes','number',{def:60}),F('kind','Kind','select',{opts:()=>['Study','Revision'],def:'Study'}),F('done','Completed (counts toward study hours)','check'),F('notes','Notes','long',{full:1})]},
+ timetable:{one:'Timetable slot',title:'title',ic:'🗓',f:[F('title','Class / activity','text',{req:1}),F('subject','Subject','ref',{coll:'subjects'}),F('day','Day','select',{opts:()=>DOW,def:'Mon',req:1}),F('start','Start','time'),F('end','End','time'),F('location','Location')]},
+ accounts:{one:'Account',ic:'🏦',f:[F('name','Account name','text',{req:1}),F('type','Account type','select',{opts:()=>S.settings.accountTypes.map(a=>a.name),def:'Savings account',req:1}),F('start','Starting balance (negative if you owe)','money',{def:0}),F('currency','Currency code','text',{def:()=>S.settings.currency,req:1}),F('institution','Institution / provider'),F('colour','Colour','color',{def:'#2f7fc1'}),F('status','Status','select',{opts:()=>['Active','Closed','Frozen'],def:'Active'}),F('description','Description','long',{full:1})]},
+ transactions:{one:'Transaction',ic:'💸',f:[F('type','Type','select',{opts:()=>['expense','income','transfer','refund','adjustment'],def:'expense',req:1}),F('title','Title','text',{req:1}),F('amount','Amount','money',{req:1}),F('date','Date','date',{def:today,req:1}),
+   F('account','Account (from)','ref',{coll:'accounts',req:1}),F('toAccount','To account','ref',{coll:'accounts',req:1,show:typeIs('transfer')}),F('toAmount','Amount received (only if currencies differ)','money',{show:typeIs('transfer')}),
+   F('category','Category','ref',{coll:'categories',show:typeIs('expense','income','refund'),filter:(c,v)=>!c.parent&&c.kind===(v.type==='income'?'income':'expense')}),F('subcategory','Subcategory','ref',{coll:'categories',show:typeIs('expense','income','refund'),filter:(c,v)=>!!v.category&&c.parent===v.category}),
+   F('method','Payment method','select',{opts:L('paymentMethods')}),F('reference','Reference no.'),F('description','Description','long',{full:1}),F('notes','Notes','long',{full:1})]},
+ categories:{one:'Category',ic:'🏷',f:[F('name','Name','text',{req:1}),F('kind','Kind','select',{opts:()=>['expense','income'],def:'expense',req:1}),F('parent','Parent category (makes this a subcategory)','ref',{coll:'categories',filter:(c,v,r)=>!c.parent&&c.kind===v.kind&&c.id!==r?.id}),F('colour','Colour','color',{def:'#e0704f'}),F('icon','Icon (emoji)')]},
+ budgets:{one:'Budget',ic:'🎯',f:[F('name','Budget name','text',{req:1}),F('amount','Amount','money',{req:1}),F('period','Period','select',{opts:()=>['Monthly','Weekly','Annual','Custom'],def:'Monthly',req:1}),F('category','Category (blank = all spending)','ref',{coll:'categories',filter:c=>c.kind==='expense'}),F('from','From','date',{show:v=>v.period==='Custom',req:1}),F('to','To','date',{show:v=>v.period==='Custom',req:1})]},
+ savings:{one:'Savings goal',ic:'🐷',f:[F('name','Goal name','text',{req:1}),F('target','Target amount','money',{req:1}),F('start','Already saved','money',{def:0}),F('date','Target date','date'),F('account','Held in account','ref',{coll:'accounts'}),F('description','Description','long',{full:1})]},
+ contribs:{one:'Savings entry',title:'date',ic:'➕',f:[F('goal','Goal','ref',{coll:'savings',req:1}),F('amount','Amount (negative = withdrawal)','money',{req:1}),F('date','Date','date',{def:today,req:1}),F('note','Note')]},
+ recurring:{one:'Recurring payment',ic:'🔁',f:[F('name','Name','text',{req:1}),F('kind','Kind','select',{opts:()=>['Subscription','Membership','Bill','Recurring income','Other'],def:'Subscription'}),F('type','Money direction','select',{opts:()=>['expense','income'],def:'expense'}),F('amount','Amount','money',{req:1}),F('freq','Frequency','select',{opts:()=>FREQ,def:'Monthly',req:1}),F('next','Next payment date','date',{req:1,def:today}),F('account','Account','ref',{coll:'accounts'}),F('category','Category','ref',{coll:'categories'}),F('status','Status','select',{opts:()=>['Active','Paused','Cancelled'],def:'Active'}),F('auto','Record the transaction automatically when due','check'),F('notes','Notes','long',{full:1})]},
+ reconciliations:{one:'Reconciliation',title:'date',ic:'⚖',f:[F('date','Date','date'),F('account','Account','ref',{coll:'accounts'}),F('recorded','Recorded balance','money'),F('actual','Actual balance','money'),F('adjusted','Adjusted','check')]},
+ goals:{one:'Goal',ic:'🏁',f:[F('title','Goal title','text',{req:1}),F('category','Category','select',{opts:L('goalCategories')}),F('start','Start date','date',{def:today}),F('target','Target date','date'),F('priority','Priority','select',{opts:L('priorities'),def:'Medium'}),F('status','Status','select',{opts:()=>['Active','On hold','Achieved','Dropped'],def:'Active'}),F('progress','Progress % (used when there are no milestones)','number'),F('description','Description','long',{full:1}),F('milestones','Milestones','subtasks',{full:1})]},
+ habits:{one:'Habit',ic:'🔥',f:[F('title','Habit','text',{req:1}),F('freq','Frequency','select',{opts:()=>['Daily','Weekly'],def:'Daily'}),F('perWeek','Times per week (weekly habits)','number',{def:1,show:v=>v.freq==='Weekly'}),F('colour','Colour','color',{def:'#2f9e74'}),F('description','Description','long',{full:1})]},
+ challenges:{one:'Challenge',ic:'⛰',f:[F('title','Challenge name','text',{req:1}),F('start','Start date','date',{def:today}),F('days','Duration (days)','number',{def:30}),F('target','Target (number)','number'),F('progress','Progress so far','number',{def:0}),F('status','Status','select',{opts:()=>['Active','Completed','Failed','Paused'],def:'Active'}),F('rules','Rules','long',{full:1})]},
+ projects:{one:'Project',ic:'📁',f:[F('title','Project title','text',{req:1}),F('start','Start date','date',{def:today}),F('deadline','Deadline','date'),F('status','Status','select',{opts:()=>['Planning','Active','On hold','Completed'],def:'Active'}),F('priority','Priority','select',{opts:L('priorities'),def:'Medium'}),F('colour','Colour','color',{def:'#8b5cd6'}),F('progress','Progress % (used when there are no tasks)','number'),F('description','Description','long',{full:1}),F('notes','Notes','long',{full:1})]},
+ events:{one:'Event',ic:'📅',f:[F('title','Title','text',{req:1,full:1}),F('date','Date','date',{req:1,def:today}),F('end','End date (multi-day)','date'),F('time','Start time','time'),F('endTime','End time','time'),F('category','Category','select',{opts:L('eventCategories'),def:'Event'}),F('repeat','Repeats','select',{opts:()=>['Daily','Weekly','Monthly','Yearly']}),F('until','Repeat until','date'),F('location','Location'),F('colour','Colour','color',{def:'#4f5bd5'}),F('notes','Notes','long',{full:1})]},
+ folders:{one:'Folder',ic:'📂',f:[F('name','Name','text',{req:1}),F('parent','Inside folder (blank = notebook / top level)','ref',{coll:'folders',filter:(f,v,r)=>!r||!folderChain(f.id).includes(r.id)})]},
+ notes:{one:'Note',ic:'🗒',f:[F('title','Title','text',{req:1,full:1}),F('folder','Folder','ref',{coll:'folders'}),F('tags','Tags (comma separated)'),F('pinned','Pinned','check'),F('text','Note','long',{full:1,hide:1})]},
+ shopping:{one:'Shopping item',ic:'🛒',f:[F('name','Item','text',{req:1}),F('qty','Quantity','number',{def:1}),F('price','Estimated price (each)','money'),F('priority','Priority','select',{opts:L('priorities')}),F('category','Category','select',{opts:L('shoppingCategories')}),F('bought','Purchased','check')]},
+ wishlist:{one:'Wishlist item',ic:'⭐',f:[F('name','Item name','text',{req:1}),F('price','Price','money'),F('link','Link (https://…)','url'),F('priority','Priority','select',{opts:L('priorities')}),F('status','Purchase status','select',{opts:()=>['Wanted','Saving','Purchased'],def:'Wanted'}),F('description','Description','long',{full:1})]},
+ records:{one:'Record',ic:'🗂',f:[F('name','Name','text',{req:1}),F('category','Category','select',{opts:L('recordCategories')}),F('expiry','Expiry / renewal date','date'),F('location','Where it is kept'),F('checklist','Checklist','subtasks',{full:1}),F('notes','Notes','long',{full:1})]}
+};
+const moduleOf=c=>S.modules.find(m=>'m:'+m.id===c);
+function schema(c){
+  if(c.startsWith('m:')){const m=moduleOf(c);return {one:m.name+' record',ic:m.icon||'🧩',title:m.fields[0]?.k,f:m.fields.map((f,i)=>({k:f.k,l:f.l,t:f.t,req:i===0?1:f.req,opts:['select','multi','status'].includes(f.t)?()=>f.options||[]:null,full:['long','multi'].includes(f.t)?1:0}))}}
+  const s=SCH[c],extra=(S.settings.customFields[c]||[]).map(f=>({k:f.k,l:f.l,t:f.t,custom:1,opts:()=>f.options||[],full:['long','multi'].includes(f.t)?1:0}));
+  return {...s,f:[...s.f,...extra]}}
+const titleKey=c=>{const s=schema(c);return s.title||(s.f.find(f=>f.k==='title')?'title':'name')};
+function titleOf(c,r){if(!r)return '';const k=titleKey(c),f=schema(c).f.find(x=>x.k===k);const v=r[k];return f?.t==='date'?fdate(v):f?.t==='money'?money(v):String(v??'(untitled)')}
+const refName=(c,id)=>{const r=id&&byId(c,id);return r?titleOf(c,r)+(r.deletedAt?' (deleted)':''):''};
+function folderChain(id){const out=[];while(id&&!out.includes(id)){out.push(id);id=byId('folders',id)?.parent}return out}
+const FIELD_TYPES=[['text','Short text'],['long','Long text'],['number','Number'],['money','Currency'],['date','Date'],['check','Checkbox'],['select','Dropdown'],['multi','Multi-select'],['url','URL'],['rating','Rating'],['status','Status']];
+/* Plain-text value (search, CSV, sort) and safe HTML value (display). */
+function plain(f,r){const v=r[f.k];if(v==null||v==='')return '';
+  if(f.t==='ref')return refName(f.coll,v);if(f.t==='money')return moneyStr(v);if(f.t==='check')return v?'Yes':'No';
+  if(f.t==='multi')return [].concat(v).join(', ');if(f.t==='subtasks')return v.map(s=>(s.done?'[x] ':'[ ] ')+s.text).join('; ');return String(v)}
+function show(f,r,c){const v=r[f.k];if(v==null||v===''||(Array.isArray(v)&&!v.length))return '';
+  if(f.t==='money')return esc(money(v,c==='accounts'?r.currency:c==='transactions'||c==='recurring'?curOf(r.account):undefined));
+  if(f.t==='date')return esc(fdate(v));if(f.t==='color')return `<span class="dot" style="background:${safeColor(v)}"></span>`;
+  if(f.t==='url')return safeUrl(v)?`<a href="${esc(v)}" target="_blank" rel="noopener noreferrer">Open link</a>`:esc(v);
+  if(f.t==='rating')return '★'.repeat(Math.max(0,Math.min(5,v|0)));
+  if(f.t==='subtasks')return `${v.filter(s=>s.done).length}/${v.length} done`;
+  if(f.t==='multi')return [].concat(v).map(x=>`<span class="chip">${esc(x)}</span>`).join('');
+  if(f.t==='status')return `<span class="chip">${esc(v)}</span>`;
+  if(f.t==='long')return esc(v.length>120?v.slice(0,120)+'…':v);
+  return esc(plain(f,r))}
+
+/* ===== SHARED UI: toasts, modals, forms ===== */
+const A={}; /* click actions, wired through data-act attributes (no inline scripts) */
+const btn=(act,label,cls='',attrs='')=>`<button type="button" class="btn ${cls}" data-act="${act}" ${attrs}>${label}</button>`;
+function toast(msg,undo){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;
+  if(undo){const b=document.createElement('button');b.className='btn sm';b.style.cssText='margin-left:10px;color:var(--text)';b.textContent='Undo';b.onclick=()=>{undo();t.remove();render()};t.append(b)}
+  $('#toasts').append(t);setTimeout(()=>t.remove(),undo?7000:3500)}
+let modals=[];
+function openModal(title,body,footer='',onReady){const o=document.createElement('div');o.className='overlay';const prev=document.activeElement;
+  o.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="mh"><h2 style="margin:0">${esc(title)}</h2><button type="button" class="btn sm" data-x aria-label="Close">✕</button></div><form novalidate autocomplete="off"><div class="mb">${body}</div>${footer?`<div class="mf">${footer}</div>`:''}</form></div>`;
+  const m={el:o,dirty:false,close(force){if(!force&&m.dirty&&!confirm('Close without saving your changes?'))return;o.remove();modals=modals.filter(x=>x!==m);prev?.focus?.()}};
+  o.addEventListener('mousedown',e=>{if(e.target===o)m.close()});o.addEventListener('click',e=>{if(e.target.closest('[data-x]'))m.close()});
+  o.addEventListener('input',()=>m.dirty=true);$('form',o).addEventListener('submit',e=>e.preventDefault());
+  document.body.append(o);modals.push(m);onReady?.(o,m);(o.querySelector('[autofocus]')||o.querySelector('input:not([type=checkbox]),textarea,select,button'))?.focus();return m}
+function confirmBox(msg,yes,{ok='Confirm',danger=true,extra=''}={}){const m=openModal('Please confirm',`<p style="white-space:pre-line">${esc(msg)}</p>`,`${extra}<button type="button" class="btn" data-x>Cancel</button><button type="button" class="btn ${danger?'danger':'primary'}" data-ok>${esc(ok)}</button>`);
+  $('[data-ok]',m.el).onclick=()=>{m.close(true);yes();render()};return m}
+
+function subRow(s={text:'',done:false}){return `<div class="subrow"><input type="checkbox" aria-label="Done" ${s.done?'checked':''}><input type="text" aria-label="Item" value="${esc(s.text)}"><button type="button" class="btn sm" data-up aria-label="Move up">↑</button><button type="button" class="btn sm" data-del aria-label="Remove">✕</button></div>`}
+const refOpts=(f,vals,rec)=>live(f.coll).filter(r=>!f.filter||f.filter(r,vals,rec)).concat(vals[f.k]&&byId(f.coll,vals[f.k])?.archived?[byId(f.coll,vals[f.k])]:[]);
+function control(f,v,vals,rec){const n=`name="${f.k}" id="f_${f.k}"`;
+  switch(f.t){
+    case 'long':return `<textarea ${n}>${esc(v)}</textarea>`;
+    case 'check':return `<input type="checkbox" ${n} ${v?'checked':''}>`;
+    case 'select':case 'status':{const o=f.opts();const extra=v&&!o.includes(v)?[v]:[];return `<select ${n}>${f.req?'':'<option value="">—</option>'}${[...o,...extra].map(x=>`<option ${x===v?'selected':''} value="${esc(x)}">${esc(x)}</option>`).join('')}</select>`}
+    case 'ref':return `<select ${n}><option value="">—</option>${refOpts(f,vals,rec).map(r=>`<option value="${r.id}" ${r.id===v?'selected':''}>${esc(titleOf(f.coll,r))}</option>`).join('')}</select>`;
+    case 'multi':return `<div class="checks">${f.opts().map(o=>`<label><input type="checkbox" name="${f.k}" value="${esc(o)}" ${[].concat(v||[]).includes(o)?'checked':''}>${esc(o)}</label>`).join('')||'<span class="muted">No options defined</span>'}</div>`;
+    case 'rating':return `<select ${n}><option value="">—</option>${[1,2,3,4,5].map(i=>`<option value="${i}" ${+v===i?'selected':''}>${'★'.repeat(i)}</option>`).join('')}</select>`;
+    case 'subtasks':return `<div data-subs="${f.k}">${(v||[]).map(subRow).join('')}</div><div><button type="button" class="btn sm" data-addsub="${f.k}">＋ Add item</button></div>`;
+    case 'money':return `<input type="text" inputmode="decimal" ${n} value="${v===''||v==null?'':moneyStr(v)}" placeholder="0.00">`;
+    case 'number':return `<input type="number" step="any" ${n} value="${esc(v)}">`;
+    case 'date':case 'time':case 'color':return `<input type="${f.t}" ${n} value="${esc(v||(f.t==='color'?'#4f5bd5':''))}">`;
+    default:return `<input type="text" ${f.t==='url'?'inputmode="url"':''} ${n} value="${esc(v)}">`}}
+const defaults=(c,preset={})=>{const v={};schema(c).f.forEach(f=>{v[f.k]=typeof f.def==='function'?f.def():f.def??''});return {...v,...preset}};
+const fieldsHtml=(c,vals,rec)=>`<div class="form">${schema(c).f.filter(f=>!f.hide||!rec).map(f=>`<div class="field ${f.full?'full':''}" data-f="${f.k}"><span><label for="f_${f.k}">${esc(f.l)}${f.req?' *':''}</label></span>${control(f,vals[f.k],vals,rec)}</div>`).join('')}</div><div class="err" role="alert"></div>`;
+/* Read the form. strict=true also validates. */
+function readForm(root,c,strict){const out={},errs=[];
+  schema(c).f.forEach(f=>{const box=$(`[data-f="${f.k}"]`,root);if(!box||box.hidden)return;let v;
+    if(f.t==='check')v=$('input',box).checked;
+    else if(f.t==='multi')v=$$('input:checked',box).map(i=>i.value);
+    else if(f.t==='subtasks')v=$$('.subrow',box).map(r=>({done:$('[type=checkbox]',r).checked,text:$('[type=text]',r).value.trim()})).filter(s=>s.text);
+    else{const el=$('input,select,textarea',box);v=el.value.trim();
+      if(f.t==='money'&&v!==''){const m=parseMoney(v);if(m===null)errs.push(f.l+': enter an amount like 12.50');v=m===null?v:m}
+      if((f.t==='number'||f.t==='rating')&&v!==''){v=Number(v);if(!Number.isFinite(v))errs.push(f.l+': not a number')}
+      if(f.t==='number'&&el.validity.badInput)errs.push(f.l+': not a number');
+      if(f.t==='date'&&(el.validity.badInput||(v&&!isDate(v))))errs.push(f.l+': invalid date');
+      if(f.t==='url'&&v&&!safeUrl(v)){if(/^[\w-]+(\.[\w-]+)+/.test(v))v='https://'+v;else errs.push(f.l+': must start with https://')}
+      if(f.req&&v==='')errs.push(f.l+' is required')}
+    out[f.k]=v});
+  if(strict&&!errs.length){
+    if(c==='transactions'){if(out.type==='adjustment'?out.amount===0:!(out.amount>0))errs.push('Amount must be more than zero (only adjustments may be negative).');
+      if(out.type==='transfer'){if(out.account===out.toAccount)errs.push('Choose two different accounts.');if(curOf(out.account)!==curOf(out.toAccount)&&!(out.toAmount>0))errs.push('These accounts use different currencies: enter the amount received.');if(curOf(out.account)===curOf(out.toAccount))out.toAmount=''}}
+    if(['budgets','savings'].includes(c)&&!((c==='budgets'?out.amount:out.target)>0))errs.push('Amount must be more than zero.');
+    if(c==='recurring'&&out.amount<0)errs.push('Amount cannot be negative.');
+    if(c==='contribs'&&!out.amount)errs.push('Amount cannot be zero.');
+    if(out.from&&out.to&&out.to<out.from)errs.push('"To" date is before "From" date.');
+    if(c==='events'&&out.end&&out.end<out.date)errs.push('End date is before the start date.')}
+  return {out,errs}}
+/* Keeps conditional fields and dependent dropdowns (e.g. subcategory) up to date. */
+function syncForm(root,c,rec){const vals=readForm(root,c).out;
+  schema(c).f.forEach(f=>{const box=$(`[data-f="${f.k}"]`,root);if(!box)return;if(f.show)box.hidden=!f.show({...vals,type:vals.type});
+    if(f.t==='ref'&&f.filter&&!box.hidden){const s=$('select',box),cur=s.value;s.innerHTML='<option value="">—</option>'+live(f.coll).filter(r=>f.filter(r,vals,rec)).map(r=>`<option value="${r.id}">${esc(titleOf(f.coll,r))}</option>`).join('');s.value=cur;if(s.selectedIndex<0)s.value=''}})}
+function wireForm(root,c,rec){
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-addsub]');if(a){const box=$(`[data-subs="${a.dataset.addsub}"]`,root);box.insertAdjacentHTML('beforeend',subRow());box.lastElementChild.querySelector('[type=text]').focus()}
+    if(e.target.closest('[data-del]')){e.target.closest('.subrow').remove();modals.at(-1).dirty=true}
+    const u=e.target.closest('[data-up]');if(u){const r=u.closest('.subrow');r.previousElementSibling?.before(r)}});
+  root.addEventListener('change',()=>syncForm(root,c,rec));syncForm(root,c,rec)}
+/* Likely duplicate check: same title (and for money, same amount/date/account). */
+function isDuplicate(c,v){const k=titleKey(c);return live(c).some(r=>c==='transactions'?r.title===v.title&&r.amount===v.amount&&r.date===v.date&&r.account===v.account:
+  ['subjects','accounts','categories','projects','habits'].includes(c)&&String(r[k]).toLowerCase()===String(v[k]).toLowerCase()&&(c!=='categories'||(r.kind===v.kind&&(r.parent||'')===v.parent)))}
+function saveRecord(c,root,rec){const {out,errs}=readForm(root,c,true);const e=$('.err',root);
+  if(errs.length){e.textContent=errs.join(' ');return null}
+  if(!rec&&isDuplicate(c,out)&&!confirm('A very similar entry already exists. Save anyway?'))return null;
+  if(c==='tasks'&&out.status===S.settings.doneStatus&&!rec?.completedAt)out.completedAt=today();
+  const r=put(c,out,rec?.id);if(saveError){e.textContent=saveError;return null}return r}
+function openForm(c,rec,preset){const s=schema(c),vals=rec?{...defaults(c),...rec}:defaults(c,preset);
+  openModal((rec?'Edit ':'New ')+s.one.toLowerCase(),fieldsHtml(c,vals,rec),`${rec?`<button type="button" class="btn danger" data-rm style="margin-right:auto">Delete</button>`:''}<button type="button" class="btn" data-x>Cancel</button><button type="submit" class="btn primary">Save</button>`,(o,m)=>{
+    wireForm(o,c,rec);$('form',o).addEventListener('submit',()=>{if(saveRecord(c,o,rec)){m.close(true);toast(s.one+' saved');render()}});
+    $('[data-rm]',o)?.addEventListener('click',()=>askDelete(c,rec.id,()=>m.close(true)))})}
+function askDelete(c,id,after){const r=byId(c,id),kids=sum(CASCADE[c]||[],([cc,k])=>kept(cc).filter(x=>x[k]===id).length);
+  let msg=`Delete "${titleOf(c,r)}"? It goes to the recycle bin for ${S.settings.retention} days.`;
+  if(kids)msg+=`\n${kids} linked item(s) will be deleted with it.`;
+  if(c==='accounts'){const n=txns().filter(t=>t.account===id||t.toAccount===id).length;if(n)msg+=`\n${n} transaction(s) use this account. They stay in your history. Consider Archive instead.`}
+  confirmBox(msg,()=>{after?.();trash(c,id);toast('Moved to recycle bin',()=>restore(c,id))},{ok:'Delete'})}
+A.add=el=>openForm(el.dataset.c,null,el.dataset.preset?JSON.parse(el.dataset.preset):{});
+A.edit=el=>openForm(el.dataset.c,byId(el.dataset.c,el.dataset.id));
+A.del=el=>askDelete(el.dataset.c,el.dataset.id);
+A.dup=el=>{const {c,id}=el.dataset,r={...byId(c,id)};['id','created','updated','order','recurKey','deletedAt','group','archived'].forEach(k=>delete r[k]);const k=titleKey(c);if(typeof r[k]==='string'&&!isDate(r[k]))r[k]+=' (copy)';put(c,JSON.parse(JSON.stringify(r)));toast('Duplicated');render()};
+A.archive=el=>{const r=byId(el.dataset.c,el.dataset.id);put(el.dataset.c,{archived:!r.archived},r.id);toast(r.archived?'Archived':'Restored from archive');render()};
+A.move=el=>{const {c,id,dir}=el.dataset;const ids=$$(`[data-row="${c}"]`).map(e=>e.dataset.id),i=ids.indexOf(id),j=i+Number(dir);if(j<0||j>=ids.length)return;
+  const a=byId(c,id),b=byId(c,ids[j]);const ao=a.order||0,bo=b.order||0;a.order=bo;b.order=ao===bo?ao+Number(dir):ao;save();render()};
+A.toggleDone=el=>{const t=byId('tasks',el.dataset.id),L2=S.settings.lists.taskStatuses,done=t.status===S.settings.doneStatus;
+  put('tasks',{status:done?L2[0]:S.settings.doneStatus,completedAt:done?'':today()},t.id);render()};
+const isDone=t=>t.status===S.settings.doneStatus;
+const acts=(c,r,manual)=>`${manual?btn('move','↑','sm',`data-c="${c}" data-id="${r.id}" data-dir="-1" aria-label="Move up"`)+btn('move','↓','sm',`data-c="${c}" data-id="${r.id}" data-dir="1" aria-label="Move down"`):''}${btn('edit','✎','sm',`data-c="${c}" data-id="${r.id}" aria-label="Edit" title="Edit"`)}${btn('dup','⧉','sm',`data-c="${c}" data-id="${r.id}" aria-label="Duplicate" title="Duplicate"`)}${btn('archive',r.archived?'↩':'🗄','sm',`data-c="${c}" data-id="${r.id}" aria-label="Archive or unarchive" title="${r.archived?'Unarchive':'Archive'}"`)}${btn('del','🗑','sm danger',`data-c="${c}" data-id="${r.id}" aria-label="Delete" title="Delete"`)}`;
+
+/* ===== SHARED UI: one list component (table / list / cards / kanban) with search, filter, sort, CSV ===== */
+const lists={}; let listSeq=0;
+const ui={}; /* per-list search & filter text (session only) */
+function listView(c,o={}){const key=o.key||c,id='l'+(++listSeq);const V=S.settings.views[key]=S.settings.views[key]||{mode:o.mode||'table',sort:o.sort||'',dir:o.dir||1,hide:o.hide||[]};
+  const u=ui[key]=ui[key]||{q:'',f:{},arch:false};lists[id]={c,o,key,V,u};const s=schema(c);
+  const filters=s.f.filter(f=>['select','status','ref'].includes(f.t)).slice(0,4);
+  const modes=o.modes||['table','cards','list'];
+  return `<div class="card" data-list="${id}"><div class="row" style="margin-bottom:8px">
+   <input type="search" placeholder="Search…" aria-label="Search" data-q value="${esc(u.q)}">
+   ${filters.map(f=>`<select data-fl="${f.k}" aria-label="Filter by ${esc(f.l)}"><option value="">${esc(f.l)}: all</option>${(f.t==='ref'?live(f.coll).map(r=>[r.id,titleOf(f.coll,r)]):f.opts().map(x=>[x,x])).map(([v,l])=>`<option value="${esc(v)}" ${u.f[f.k]===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`).join('')}
+   <select data-sort aria-label="Sort by"><option value="">Manual order</option>${s.f.filter(f=>!['subtasks','color','long'].includes(f.t)).map(f=>`<option value="${f.k}" ${V.sort===f.k?'selected':''}>Sort: ${esc(f.l)}</option>`).join('')}</select>
+   ${V.sort?btn('sortDir',V.dir>0?'▲':'▼','sm',`data-l="${id}" aria-label="Reverse sort"`):''}
+   ${modes.length>1?`<select data-mode aria-label="View">${modes.map(m=>`<option value="${m}" ${V.mode===m?'selected':''}>${m[0].toUpperCase()+m.slice(1)} view</option>`).join('')}</select>`:''}
+   <label class="row small"><input type="checkbox" data-arch ${u.arch?'checked':''}> Archived</label>
+   <span style="margin-left:auto" class="row">${V.mode==='table'?btn('columns','Columns','sm',`data-l="${id}"`):''}${btn('csv','CSV','sm',`data-l="${id}"`)}${o.noAdd?'':btn('add','＋ '+esc(s.one),'primary sm',`data-c="${c}" data-preset="${esc(JSON.stringify(o.preset||{}))}"`)}</span></div>
+   <div data-body>${listBody(id)}</div></div>`}
+function listRows(id){const {c,o,V,u}=lists[id],s=schema(c);let rows=all(c).filter(r=>!r.deletedAt&&!!r.archived===u.arch&&(!o.filter||o.filter(r)));
+  const q=u.q.toLowerCase();if(q)rows=rows.filter(r=>s.f.some(f=>plain(f,r).toLowerCase().includes(q)));
+  Object.entries(u.f).forEach(([k,v])=>{if(v&&s.f.some(f=>f.k===k))rows=rows.filter(r=>r[k]===v)});
+  const f=s.f.find(x=>x.k===V.sort);
+  if(f){const pr=f.k==='priority'?S.settings.lists.priorities:null;const val=r=>pr?pr.indexOf(r[f.k]):['money','number','rating'].includes(f.t)?Number(r[f.k]||0):plain(f,r).toLowerCase();
+    rows.sort((a,b)=>{const x=val(a),y=val(b);return (x>y?1:x<y?-1:0)*V.dir})}else rows.sort((a,b)=>(a.order||0)-(b.order||0));return rows}
+function listBody(id){const {c,o,V}=lists[id],s=schema(c),rows=listRows(id),manual=!V.sort,tk=titleKey(c);
+  const cols=s.f.filter(f=>!f.hide&&!V.hide.includes(f.k)&&f.t!=='color'&&(o.cols?o.cols.includes(f.k)||f.custom:true));
+  const title=r=>{const col=s.f.find(f=>f.t==='color');return `${col&&r[col.k]?`<span class="dot" style="background:${safeColor(r[col.k])}"></span>`:r.colour?`<span class="dot" style="background:${safeColor(r.colour)}"></span>`:''}<b class="title">${esc(titleOf(c,r))}</b>`};
+  const cls=r=>(c==='tasks'&&isDone(r))||(c==='shopping'&&r.bought)?'done':'';
+  const tick=r=>c==='tasks'?`<input type="checkbox" data-act="toggleDone" data-id="${r.id}" ${isDone(r)?'checked':''} aria-label="Mark done">`:c==='shopping'?`<input type="checkbox" data-act="flag" data-c="shopping" data-k="bought" data-id="${r.id}" ${r.bought?'checked':''} aria-label="Purchased">`:'';
+  const link=r=>o.open?`<a href="#${o.open}/${r.id}">${title(r)}</a>`:title(r);
+  const meta=r=>cols.filter(f=>f.k!==tk&&show(f,r,c)).slice(0,6).map(f=>`<span class="small muted">${esc(f.l)}: ${show(f,r,c)}</span>`);
+  if(V.mode==='kanban'){const kf=s.f.find(f=>f.k===o.group)||s.f.find(f=>f.t==='status')||s.f.find(f=>f.t==='select');if(!kf)return '<p class="empty">Add a Status or Dropdown field to use the board.</p>';
+    const groups=[...kf.opts()];if(rows.some(r=>!groups.includes(r[kf.k])))groups.push('');
+    return `<div class="kanban">${groups.map(g=>{const rs=rows.filter(r=>(groups.includes(r[kf.k])?r[kf.k]:'')===g);return `<div class="col" data-drop="${esc(g)}" data-c="${c}" data-k="${kf.k}"><h3>${esc(g||'No '+kf.l)} <span class="muted">${rs.length}</span></h3>${rs.map(r=>`<div class="card ${cls(r)}" draggable="true" data-drag="${r.id}" data-row="${c}" data-id="${r.id}">${link(r)}<div class="stack" style="gap:0">${meta(r).slice(0,3).join('')}</div><select data-setk="${kf.k}" data-c="${c}" data-id="${r.id}" aria-label="Move to">${groups.filter(Boolean).map(x=>`<option ${x===r[kf.k]?'selected':''}>${esc(x)}</option>`).join('')}</select><div class="row" style="margin-top:6px">${acts(c,r)}</div></div>`).join('')}</div>`}).join('')}</div>`}
+  if(!rows.length)return `<div class="empty"><span class="big">${s.ic||'✨'}</span><b>Nothing here yet</b><br>${o.noAdd?'':'Use “＋ '+esc(s.one)+'” above to add your first one.'}</div>`;
+  const extra=r=>o.extra?o.extra(r):'';
+  if(V.mode==='cards')return `<div class="grid">${rows.map(r=>`<div class="card ${cls(r)}" data-row="${c}" data-id="${r.id}"><div class="row">${tick(r)}<span class="grow">${link(r)}</span></div><div class="stack" style="gap:2px;margin:6px 0">${meta(r).join('')}</div>${o.card?o.card(r):''}<div class="row">${extra(r)}${acts(c,r,manual)}</div></div>`).join('')}</div>`;
+  if(V.mode==='list')return `<ul class="plain">${rows.map(r=>`<li class="${cls(r)}" data-row="${c}" data-id="${r.id}" style="flex-wrap:wrap">${tick(r)}<span class="grow" style="min-width:180px">${link(r)}<br>${meta(r).slice(0,4).join(' · ')}</span><span class="row">${extra(r)}${acts(c,r,manual)}</span></li>`).join('')}</ul>`;
+  const num=f=>['money','number'].includes(f.t)?'num':'';const shown=rows.slice(0,o.limit||300);
+  const head=cols.some(f=>f.k===tk)?cols:[s.f.find(f=>f.k===tk),...cols];
+  const ordered=[head.find(f=>f.k===tk),...head.filter(f=>f.k!==tk)];
+  return `<div class="scroll"><table><thead><tr>${tick(rows[0])?'<th></th>':''}${ordered.map(f=>`<th class="${num(f)}"><button data-act="sortBy" data-l="${id}" data-k="${f.k}">${esc(f.l)}${V.sort===f.k?(V.dir>0?' ▲':' ▼'):''}</button></th>`).join('')}<th></th></tr></thead><tbody>${shown.map(r=>`<tr class="${cls(r)}" data-row="${c}" data-id="${r.id}">${tick(r)?`<td>${tick(r)}</td>`:''}${ordered.map(f=>f.k===tk?`<td style="min-width:140px">${link(r)}</td>`:`<td class="${num(f)}">${show(f,r,c)}</td>`).join('')}<td class="acts">${extra(r)}${acts(c,r,manual)}</td></tr>`).join('')}</tbody></table></div>${rows.length>shown.length?`<p class="muted small">Showing ${shown.length} of ${rows.length}. Search, filter or export CSV to see the rest.</p>`:''}`}
+const refreshList=id=>{const b=$(`[data-list="${id}"] [data-body]`);if(b)b.innerHTML=listBody(id)};
+A.sortDir=el=>{lists[el.dataset.l].V.dir*=-1;save();render()};
+A.sortBy=el=>{const V=lists[el.dataset.l].V;if(V.sort===el.dataset.k)V.dir*=-1;else{V.sort=el.dataset.k;V.dir=1}save();render()};
+A.flag=el=>{const r=byId(el.dataset.c,el.dataset.id);put(el.dataset.c,{[el.dataset.k]:!r[el.dataset.k]},r.id);render()};
+A.columns=el=>{const {c,V}=lists[el.dataset.l];const m=openModal('Choose columns',`<div class="stack">${schema(c).f.filter(f=>f.k!==titleKey(c)&&f.t!=='color'&&!f.hide).map(f=>`<label class="row"><input type="checkbox" value="${f.k}" ${V.hide.includes(f.k)?'':'checked'}>${esc(f.l)}</label>`).join('')}</div>`,'<button type="submit" class="btn primary">Apply</button>');
+  $('form',m.el).addEventListener('submit',()=>{V.hide=$$('input:not(:checked)',m.el).map(i=>i.value);save();m.close(true);render()})};
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+/* Text cells starting with = + - @ are prefixed so spreadsheets never run them as formulas. */
+const csvCell=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s)&&!/^-?\d+(\.\d+)?$/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+function toCSV(c,rows){const f=schema(c).f.filter(x=>x.t!=='color');const tx=c==='transactions';
+  return '\ufeff'+[[...f.map(x=>x.l),...(tx?['Currency']:[])],...rows.map(r=>[...f.map(x=>plain(x,r)),...(tx?[curOf(r.account)]:[])])].map(l=>l.map(csvCell).join(',')).join('\r\n')}
+const csvDownload=(c,rows)=>{download(`lifehq-${schema(c).one.replace(/\W+/g,'-').toLowerCase()}-${today()}.csv`,toCSV(c,rows),'text/csv;charset=utf-8');toast(rows.length+' row(s) exported')};
+A.csv=el=>{const id=el.dataset.l;csvDownload(lists[id].c,listRows(id))};
+
+/* ===== SHARED UI: dependency-free SVG charts (work offline) ===== */
+const PALETTE=['#4f5bd5','#e0704f','#2f9e74','#d9a21b','#8b5cd6','#2f7fc1','#c94f7c','#6b7a90'];
+const noData='<div class="empty"><span class="big">📊</span>No data yet for this chart.</div>';
+const legend=a=>`<div class="legend">${a.map(([l,c])=>`<span><span class="dot" style="background:${c}"></span>${esc(l)}</span>`).join('')}</div>`;
+function barChart(labels,series,fmt=v=>money(v)){const vals=series.flatMap(s=>s.data);if(!vals.some(v=>v))return noData;
+  const W=600,H=220,pl=56,pb=22,max=Math.max(0,...vals),min=Math.min(0,...vals),y=v=>8+(H-pb-8)*(max-v)/(max-min||1);
+  const gw=(W-pl)/labels.length,bw=Math.min(34,gw*.75/series.length);const short=v=>{const t=fmt===String?v:v/100;return Math.abs(t)>=1000?(t/1000).toFixed(1)+'k':Math.round(t*10)/10};
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart">${[max,(max+min)/2,min].map(v=>`<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${short(v)}</text>`).join('')}${labels.map((l,i)=>series.map((s,j)=>{const v=s.data[i],x=pl+i*gw+(gw-bw*series.length)/2+j*bw;return `<rect x="${x}" y="${Math.min(y(v),y(0))}" width="${bw-2}" height="${Math.abs(y(v)-y(0))}" rx="2" fill="${s.color}" data-tip="${esc(l+' · '+s.name+': '+fmt(v))}"><title>${esc(l+' · '+s.name+': '+fmt(v))}</title></rect>`}).join('')+(labels.length<=14||i%Math.ceil(labels.length/12)===0?`<text x="${pl+i*gw+gw/2}" y="${H-6}" text-anchor="middle">${esc(l)}</text>`:'')).join('')}</svg>${series.length>1?legend(series.map(s=>[s.name,s.color])):''}`}
+function donut(items,fmt=v=>money(v)){items=items.filter(i=>i.value>0).sort((a,b)=>b.value-a.value);const tot=sum(items,i=>i.value);if(!tot)return noData;let off=25;const used=new Set();items.forEach((it,i)=>{if(!it.color||used.has(it.color))it.color=PALETTE.find(c=>!used.has(c))||PALETTE[i%PALETTE.length];used.add(it.color)});
+  const segs=items.map((it,i)=>{const p=it.value*100/tot,color=it.color;it.c=color;const s=`<circle r="15.915" cx="21" cy="21" fill="none" stroke="${color}" stroke-width="7" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${off}"><title>${esc(it.label+': '+fmt(it.value))}</title></circle>`;off=(off-p+100)%100;return s}).join('');
+  return `<div class="donut"><svg viewBox="0 0 42 42" role="img" aria-label="Donut chart">${segs}</svg><ul class="plain grow" style="min-width:180px">${items.map(i=>`<li><span class="grow"><span class="dot" style="background:${i.c}"></span>${esc(i.label)}</span><span class="small">${esc(fmt(i.value))} · ${Math.round(i.value*100/tot)}%</span></li>`).join('')}</ul></div>`}
+
+/* ===== PAGES: registry, tabs ===== */
+const P={}; let route=['home'];
+const head=(title,right='')=>`<div class="pagehead"><h1>${esc(title)}</h1><div class="row">${right}</div></div>`;
+const tabName=(p,k,d)=>S.settings.tabNames[p+'.'+k]||d;
+/* tabs: [key,label,render]. Users can hide and rename tabs. */
+function tabbed(page,title,tabs,right=''){const hidden=S.settings.hiddenTabs[page]||[];const vis=tabs.filter(t=>!hidden.includes(t[0]));
+  const cur=vis.find(t=>t[0]===route[1])||vis[0]||tabs[0];
+  return head(title,right+btn('tabsCfg','Sections','sm',`data-p="${page}" data-tabs="${esc(JSON.stringify(tabs.map(t=>[t[0],t[1]])))}"`))+
+   `<nav class="tabs">${vis.map(t=>`<a href="#${page}/${t[0]}" class="${t===cur?'active':''}">${esc(tabName(page,t[0],t[1]))}</a>`).join('')}</nav><div class="stack">${cur[2]()}</div>`}
+A.tabsCfg=el=>{const p=el.dataset.p,tabs=JSON.parse(el.dataset.tabs),hid=S.settings.hiddenTabs[p]||[];
+  const m=openModal('Show, hide and rename sections',`<div class="stack">${tabs.map(([k,l])=>`<div class="row" style="flex-wrap:nowrap"><input type="checkbox" data-k="${k}" ${hid.includes(k)?'':'checked'} aria-label="Show"><input type="text" data-n="${k}" value="${esc(tabName(p,k,l))}" aria-label="Name"></div>`).join('')}</div>`,'<button type="submit" class="btn primary">Save</button>');
+  $('form',m.el).addEventListener('submit',()=>{S.settings.hiddenTabs[p]=$$('[data-k]:not(:checked)',m.el).map(i=>i.dataset.k);$$('[data-n]',m.el).forEach(i=>{const v=i.value.trim();if(v)S.settings.tabNames[p+'.'+i.dataset.n]=v});save();m.close(true);render()})};
+const stat=(label,val,cls='')=>`<div class="card stat"><small>${esc(label)}</small><b class="${cls}">${val}</b></div>`;
+const panel=(title,body,right='')=>`<div class="card"><div class="row" style="justify-content:space-between"><h2>${esc(title)}</h2>${right}</div>${body}</div>`;
+const rowsOr=(items,empty)=>items.length?`<ul class="plain">${items.join('')}</ul>`:`<p class="muted">${esc(empty)}</p>`;
+const due=d=>{if(!isDate(d))return '';const n=daysBetween(today(),d);return `<span class="small ${n<0?'bad':n<=2?'warn':'muted'}">${n===0?'Today':n===1?'Tomorrow':n<0?-n+'d overdue':'in '+n+'d'} · ${esc(fdate(d))}</span>`};
+
+/* ===== DERIVED DATA shared by dashboard, calendar and notifications ===== */
+const openTasks=()=>live('tasks').filter(t=>!isDone(t));
+const openAssess=()=>live('assessments').filter(a=>!['Submitted','Graded'].includes(a.status));
+function deadlines(){return [...openTasks().filter(t=>t.due).map(t=>({d:t.due,t:t.title,k:'Task',c:'tasks',id:t.id})),
+  ...openAssess().filter(a=>a.deadline).map(a=>({d:a.deadline,t:a.title,k:a.kind||'Assessment',c:'assessments',id:a.id})),
+  ...live('projects').filter(p=>p.deadline&&p.status!=='Completed').map(p=>({d:p.deadline,t:p.title,k:'Project',c:'projects',id:p.id}))].sort((a,b)=>a.d<b.d?-1:1)}
+const subjectProgress=s=>{const ch=live('chapters').filter(c=>c.subject===s.id);return {done:ch.filter(c=>c.status==='Completed').length,total:ch.length}};
+const projectProgress=p=>{const t=live('tasks').filter(x=>x.project===p.id);return t.length?pct(t.filter(isDone).length,t.length):Math.min(100,p.progress||0)};
+const goalProgress=g=>{const m=g.milestones||[];return g.status==='Achieved'?100:m.length?pct(m.filter(x=>x.done).length,m.length):Math.min(100,g.progress||0)};
+const studyMinutes=(from,to,subj)=>sum(live('sessions').filter(s=>s.done&&s.date>=from&&s.date<=to&&(!subj||s.subject===subj)),s=>s.minutes);
+const hrs=m=>Math.round(m/6)/10+' h';
+
+/* ===== DASHBOARD ===== */
+const taskLi=t=>`<li class="${isDone(t)?'done':''}"><input type="checkbox" data-act="toggleDone" data-id="${t.id}" ${isDone(t)?'checked':''} aria-label="Mark done"><span class="grow"><a href="javascript:void 0" data-act="edit" data-c="tasks" data-id="${t.id}" class="title">${esc(t.title)}</a> ${due(t.due)}</span><span class="chip">${esc(t.priority)}</span></li>`;
+const prog=(label,p,sub,warn)=>`<li style="display:block"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="grow">${esc(label)}</span><span class="small muted">${sub??p+'%'}</span></div>${bar(p,warn)}</li>`;
+const WIDGETS={
+ clock:['Today',()=>`<div id="clock" style="font-size:2.2rem;font-weight:700">${new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})}</div><div class="muted">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>`],
+ quick:['Quick actions',()=>`<div class="row">${['tasks','transactions','notes','events','sessions','goals','projects'].map(c=>btn('quick','＋ '+SCH[c].one,'sm',`data-c="${c}"`)).join('')}</div>`],
+ priorities:['Daily priorities',w=>rowsOr(openTasks().filter(t=>t.focus||(t.due&&t.due<=today())||t.priority==='Urgent').sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1).slice(0,w.limit).map(taskLi),'Nothing urgent. Enjoy your day.')],
+ tasks:['Task overview',w=>{const t=live('tasks'),o=t.filter(x=>!isDone(x));return `<div class="row"><span class="chip">${o.length} open</span><span class="chip">${o.filter(x=>x.due&&x.due<today()).length} overdue</span><span class="chip">${t.length-o.length} done</span></div>${rowsOr(o.sort((a,b)=>b.created-a.created).slice(0,w.limit).map(taskLi),'No open tasks.')}`}],
+ deadlines:['Upcoming deadlines',w=>rowsOr(deadlines().slice(0,w.limit).map(d=>`<li><span class="grow">${esc(d.t)} <span class="chip">${esc(d.k)}</span></span>${due(d.d)}</li>`),'No deadlines.')],
+ events:['Upcoming events',w=>rowsOr(calItems(today(),addDays(today(),60)).filter((e,i,a)=>e.c==='events'&&a.findIndex(x=>x.c==='events'&&x.id===e.id)===i).slice(0,w.limit).map(e=>`<li><span class="grow">${esc(e.t)} ${e.time?esc(e.time):''}</span>${due(e.d)}</li>`),'No events in the next 60 days.')],
+ study:['Study progress',w=>`<div class="small muted">${hrs(studyMinutes(weekStart(today()),today()))} studied this week</div>`+rowsOr(live('subjects').filter(s=>s.status!=='Dropped').slice(0,w.limit).map(s=>{const p=subjectProgress(s);return prog(s.name,pct(p.done,p.total),p.done+'/'+p.total+' chapters')}),'Add a subject in Study.')],
+ finance:['Finance overview',()=>{const p=position(),t=totals(txns().filter(x=>x.date.startsWith(today().slice(0,7))));return `<div class="muted small">Available balance</div><div style="font-size:1.6rem;font-weight:700">${money(p.avail)}</div><ul class="plain"><li><span>Income this month</span><span class="good">${money(t.inc)}</span></li><li><span>Expenses this month</span><span class="bad">${money(t.exp)}</span></li><li><span>Net worth</span><span>${money(p.net)}</span></li></ul>`}],
+ expenses:['Monthly expenses',()=>donut(spendBy(txns().filter(x=>x.date.startsWith(today().slice(0,7)))))],
+ savings:['Savings progress',w=>rowsOr(live('savings').slice(0,w.limit).map(g=>prog(g.name,pct(savedOf(g),g.target),money(savedOf(g))+' / '+money(g.target))),'No savings goals yet.')],
+ projects:['Active projects',w=>rowsOr(live('projects').filter(p=>p.status==='Active').slice(0,w.limit).map(p=>prog(p.title,projectProgress(p))),'No active projects.')],
+ goals:['Personal goals',w=>rowsOr(live('goals').filter(g=>g.status==='Active').slice(0,w.limit).map(g=>prog(g.title,goalProgress(g))),'No active goals.')],
+ habits:['Today’s habits',w=>rowsOr(live('habits').slice(0,w.limit).map(h=>`<li><input type="checkbox" data-act="habit" data-id="${h.id}" data-d="${today()}" ${h.log?.[today()]?'checked':''} aria-label="Done today"><span class="grow">${esc(h.title)}</span><span class="chip">🔥 ${streak(h)}</span></li>`),'No habits yet.')],
+ notes:['Recently updated notes',w=>rowsOr(live('notes').sort((a,b)=>b.updated-a.updated).slice(0,w.limit).map(n=>`<li><a class="grow" href="#notes/${n.id}">${esc(n.title)}</a><span class="small muted">${esc(fdate(iso(new Date(n.updated))))}</span></li>`),'No notes yet.')],
+ module:['Custom module',w=>{const m=S.modules.find(x=>x.id===w.module&&!x.deletedAt);if(!m)return '<p class="muted">Choose a module in this widget’s settings.</p>';const c='m:'+m.id;return `<p class="muted">${live(c).length} record(s)</p>`+rowsOr(live(c).slice(-w.limit).reverse().map(r=>`<li><a class="grow" href="javascript:void 0" data-act="edit" data-c="${c}" data-id="${r.id}">${esc(titleOf(c,r))}</a></li>`),'No records yet.')}]
+};
+let editDash=false;
+const WIC={clock:'🕒',quick:'⚡',priorities:'🎯',tasks:'☑️',deadlines:'⏰',events:'📅',study:'🎓',finance:'💰',expenses:'🧾',savings:'🐷',projects:'📁',goals:'🏁',habits:'🔥',notes:'🗒',module:'🧩'};
+const widgetTitle=w=>w.title||(w.type==='module'&&S.modules.find(m=>m.id===w.module)?.name)||WIDGETS[w.type][0];
+P.home=()=>{const ws=S.settings.widgets.filter(w=>WIDGETS[w.type]);
+  const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<18?'Good afternoon':'Good evening',od=openTasks(),over=od.filter(t=>t.due&&t.due<today()).length,dl=deadlines().filter(d=>d.d>=today()&&d.d<=addDays(today(),7)).length;
+  return `<div class="hero"><div><h1>${greet} 👋</h1><p>${esc(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}))}</p><div class="pills"><span>${od.length} open task${od.length===1?'':'s'}</span><span>${over} overdue</span><span>${dl} deadline${dl===1?'':'s'} this week</span></div></div><div class="row">${btn('quick','＋ New task','primary','data-c="tasks"')}${btn('editDash',editDash?'✓ Done':'Customise',editDash?'primary':'')}${editDash?btn('addWidget','＋ Widget'):''}</div></div>`+
+  `<div class="dash">${ws.map((w,i)=>w.hidden&&!editDash?'':`<section class="card w${w.size}" style="${w.hidden?'opacity:.5':''}"><div class="row" style="justify-content:space-between"><h2><span class="wic">${WIC[w.type]||'▫'}</span>${esc(widgetTitle(w))}</h2></div>
+  ${editDash?`<div class="row" style="margin-bottom:8px">${btn('wMove','←','sm',`data-i="${i}" data-d="-1" aria-label="Move earlier"`)}${btn('wMove','→','sm',`data-i="${i}" data-d="1" aria-label="Move later"`)}${btn('wSize','Width '+w.size,'sm',`data-i="${i}"`)}${btn('wHide',w.hidden?'Show':'Hide','sm',`data-i="${i}"`)}${btn('wCfg','⚙','sm',`data-i="${i}" aria-label="Settings"`)}${btn('wDel','Remove','sm danger',`data-i="${i}"`)}</div>`:''}${WIDGETS[w.type][1](w)}</section>`).join('')}</div>`};
+const W=el=>S.settings.widgets.filter(w=>WIDGETS[w.type])[+el.dataset.i];
+const saveDash=()=>{save();render()};
+A.editDash=()=>{editDash=!editDash;render()};
+A.wMove=el=>{const a=S.settings.widgets,i=a.indexOf(W(el)),j=i+ +el.dataset.d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];saveDash()};
+A.wSize=el=>{const w=W(el);w.size=w.size%3+1;saveDash()};
+A.wHide=el=>{const w=W(el);w.hidden=!w.hidden;saveDash()};
+A.wDel=el=>{const w=W(el);S.settings.widgets=S.settings.widgets.filter(x=>x!==w);saveDash()};
+A.addWidget=()=>openModal('Add a widget',`<div class="grid">${Object.entries(WIDGETS).map(([k,v])=>btn('pickWidget',esc(v[0]),'',`data-t="${k}"`)).join('')}</div>`);
+A.pickWidget=el=>{S.settings.widgets.push({id:uid(),type:el.dataset.t,size:1,limit:5});modals.at(-1).close(true);saveDash()};
+A.wCfg=el=>{const w=W(el);const m=openModal('Widget settings',`<div class="form"><label class="field full"><span>Title</span><input name="title" value="${esc(widgetTitle(w))}"></label><label class="field"><span>Items to show</span><input type="number" name="limit" min="1" max="50" value="${w.limit||5}"></label>${w.type==='module'?`<label class="field"><span>Module</span><select name="module">${S.modules.filter(x=>!x.deletedAt).map(x=>`<option value="${x.id}" ${x.id===w.module?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}</div>`,'<button type="submit" class="btn primary">Save</button>');
+  $('form',m.el).addEventListener('submit',e=>{const f=e.target;w.title=f.title.value.trim()===WIDGETS[w.type][0]?'':f.title.value.trim();w.limit=Math.max(1,Math.min(50,+f.limit.value||5));if(f.module)w.module=f.module.value;m.close(true);saveDash()})};
+
+/* ===== STUDY ===== */
+P.study=()=>{
+  if(route[1]==='subject'&&byId('subjects',route[2])){const s=byId('subjects',route[2]),p=subjectProgress(s);
+    return head(s.name,`<a class="btn sm" href="#study/subjects">← Subjects</a>${btn('edit','Edit subject','sm',`data-c="subjects" data-id="${s.id}"`)}`)+`<div class="stack"><div class="card"><div class="row"><span class="chip">${esc(s.code)}</span><span class="chip">${esc(s.status)}</span>${s.target?`<span class="chip">Target ${esc(s.target)}</span>`:''}<span class="muted">${p.done}/${p.total} chapters · ${hrs(studyMinutes('0000','9999',s.id))} studied</span></div>${bar(pct(p.done,p.total))}<p>${esc(s.description)}</p></div>
+    <h2>Chapters</h2>${listView('chapters',{key:'chap',mode:'list',filter:r=>r.subject===s.id,preset:{subject:s.id,number:p.total+1},extra:r=>btn('revised','↻ Revised','sm',`data-id="${r.id}"`)+btn('chapDone',r.status==='Completed'?'✓ Completed':'Complete',r.status==='Completed'?'sm on':'sm',`data-id="${r.id}"`)})}
+    <h2>Assessments</h2>${listView('assessments',{key:'subjAssess',filter:r=>r.subject===s.id,preset:{subject:s.id},cols:['title','kind','deadline','status','marks','total','weight']})}</div>`}
+  return tabbed('study','Study',[
+   ['overview','Progress',studyOverview],
+   ['subjects','Subjects',()=>listView('subjects',{mode:'cards',open:'study/subject',cols:['code','semester','lecturer','status','target'],card:s=>{const p=subjectProgress(s);return bar(pct(p.done,p.total))+`<div class="small muted">${pct(p.done,p.total)}% · ${p.done}/${p.total} chapters</div>`}})],
+   ['chapters','Chapters',()=>listView('chapters',{cols:['name','number','subject','status','priority','difficulty','revision','topics']})],
+   ['assessments','Assessments',()=>listView('assessments',{sort:'deadline',cols:['title','kind','subject','deadline','priority','status','marks','total','weight']})+marksCard()],
+   ['planner','Planner',()=>{const t=today();return `${panel('Daily study plan',rowsOr(live('sessions').filter(s=>s.date===t).sort((a,b)=>(a.time||'')<(b.time||'')?-1:1).map(s=>`<li><input type="checkbox" data-act="flag" data-c="sessions" data-k="done" data-id="${s.id}" ${s.done?'checked':''} aria-label="Completed"><span class="grow">${esc(s.time)} ${esc(s.title)} <span class="muted small">${esc(refName('subjects',s.subject))}</span></span><span class="chip">${Number(s.minutes)||0} min</span></li>`),'Nothing planned today.'),btn('add','＋ Session','sm primary',`data-c="sessions"`))}
+     ${panel('Exam countdown',rowsOr(openAssess().filter(a=>a.deadline>=t&&['Examination','Test','Quiz'].includes(a.kind)).sort((a,b)=>a.deadline<b.deadline?-1:1).map(a=>`<li><span class="grow">${esc(a.title)} <span class="muted small">${esc(refName('subjects',a.subject))}</span></span><b>${daysBetween(t,a.deadline)} days</b></li>`),'No upcoming exams, tests or quizzes.'))}
+     ${panel('Weekly timetable',`<div class="scroll"><div class="week">${DOW.map(d=>`<div class="col" style="min-width:0"><h3>${d}</h3>${live('timetable').filter(x=>x.day===d).sort((a,b)=>(a.start||'')<(b.start||'')?-1:1).map(x=>`<button class="ev" data-act="edit" data-c="timetable" data-id="${x.id}" style="border-color:${safeColor(byId('subjects',x.subject)?.colour)};white-space:normal">${esc(x.start)}–${esc(x.end)}<br><b>${esc(x.title)}</b><br>${esc(x.location)}</button>`).join('')}</div>`).join('')}</div></div>`,btn('add','＋ Slot','sm',`data-c="timetable"`))}
+     <h2>Study sessions and revision schedule</h2>${listView('sessions',{sort:'date',dir:-1,cols:['title','subject','date','time','minutes','kind','done']})}`}],
+   ['history','Revision history',()=>{const h=kept('revisions').sort((a,b)=>b.created-a.created);return panel('Revision history',rowsOr(h.slice(0,200).map(r=>`<li><span class="grow">${esc(refName('chapters',r.chapter))} <span class="muted small">${esc(refName('subjects',byId('chapters',r.chapter)?.subject))}</span></span><span class="small">${esc(fdate(r.date))}</span>${btn('delRev','✕','sm',`data-id="${r.id}" aria-label="Remove"`)}</li>`),'Press “↻ Revised” on a chapter to record a revision.'))}]])};
+function studyOverview(){const subs=live('subjects'),ch=live('chapters').filter(c=>subs.some(s=>s.id===c.subject)),done=ch.filter(c=>c.status==='Completed').length;
+  const weeks=[...Array(8)].map((_,i)=>addDays(weekStart(today()),(i-7)*7));
+  return `<div class="stats">${stat('Overall progress',pct(done,ch.length)+'%')}${stat('Chapters completed',done)}${stat('Incomplete',ch.length-done)}${stat('Study hours (all time)',hrs(studyMinutes('0000','9999')))}</div>
+  <div class="grid">${panel('By subject',rowsOr(subs.map(s=>{const p=subjectProgress(s);return prog(s.name,pct(p.done,p.total),p.done+'/'+p.total)}),'Add a subject to begin.'),btn('add','＋ Subject','sm primary','data-c="subjects"'))}${panel('Completed vs incomplete',donut([{label:'Completed',value:done,color:'#2f9e74'},{label:'Incomplete',value:ch.length-done,color:'#d9a21b'}],String))}</div>
+  ${panel('Study hours per week',barChart(weeks.map(w=>fdate(w).replace(/ \d{4}$/,'')),[{name:'Hours',color:'var(--accent)',data:weeks.map(w=>Math.round(studyMinutes(w,addDays(w,6))/6)/10)}],String))}`}
+function marksCard(){const rows=live('subjects').map(s=>{const g=live('assessments').filter(a=>a.subject===s.id&&a.total>0&&a.marks!==''&&a.marks!=null);if(!g.length)return '';
+  const w=sum(g,a=>a.weight),earned=w?sum(g,a=>a.marks/a.total*(a.weight||0)):0;return `<li><span class="grow">${esc(s.name)}</span><span>${w?earned.toFixed(1)+' of '+w+'% weightage earned':pct(sum(g,a=>a.marks),sum(g,a=>a.total))+'% average'}</span></li>`}).filter(Boolean);
+  return panel('Marks summary',rowsOr(rows,'Enter marks and totals to see a summary.'))}
+A.revised=el=>{const id=el.dataset.id;if(kept('revisions').some(r=>r.chapter===id&&r.date===today()))return toast('Already recorded today');put('revisions',{chapter:id,date:today()});toast('Revision recorded');render()};
+A.delRev=el=>{const id=el.dataset.id;trash('revisions',id);toast('Removed',()=>restore('revisions',id));render()};
+A.chapDone=el=>{const c=byId('chapters',el.dataset.id);put('chapters',{status:c.status==='Completed'?'In progress':'Completed'},c.id);render()};
+
+/* ===== PERSONAL DEVELOPMENT ===== */
+function streak(h){const log=h.log||{};
+  if(h.freq==='Weekly'){const need=h.perWeek||1;let w=weekStart(today()),n=0;const ok=s=>[...Array(7)].filter((_,i)=>log[addDays(s,i)]).length>=need;if(ok(w))n++;w=addDays(w,-7);while(ok(w)){n++;w=addDays(w,-7)}return n}
+  let d=log[today()]?today():addDays(today(),-1),n=0;while(log[d]){n++;d=addDays(d,-1)}return n}
+function habitRate(h,days){const from=iso(new Date(h.created))<addDays(today(),1-days)?addDays(today(),1-days):iso(new Date(h.created));const logged=Object.keys(h.log||{}).filter(d=>d<=today());
+  const first=logged.sort()[0],start=first&&first<from?(first<addDays(today(),1-days)?addDays(today(),1-days):first):from;const span=daysBetween(start,today())+1;
+  const expect=h.freq==='Weekly'?Math.max(1,Math.round(span/7*(h.perWeek||1))):span;return Math.min(100,pct(logged.filter(d=>d>=start).length,expect))}
+A.habit=el=>{const h=byId('habits',el.dataset.id),log={...h.log},d=el.dataset.d;if(log[d])delete log[d];else log[d]=true;put('habits',{log},h.id);render()};
+function habitsTab(){const hs=live('habits'),days=[...Array(7)].map((_,i)=>addDays(today(),i-6)),weeks=[...Array(6)].map((_,i)=>addDays(weekStart(today()),(i-5)*7));
+  const month=pd(today()),mdays=[...Array(month.getDate())].map((_,i)=>iso(new Date(month.getFullYear(),month.getMonth(),i+1)));
+  return `${panel('Check-in (tap any day to correct history)',hs.length?`<div class="scroll"><table><tr><th>Habit</th>${days.map(d=>`<th>${DOW[(pd(d).getDay()+6)%7]} ${pd(d).getDate()}</th>`).join('')}<th>Streak</th><th>30-day</th></tr>${hs.map(h=>`<tr><td><span class="dot" style="background:${safeColor(h.colour)}"></span>${esc(h.title)}</td>${days.map(d=>`<td><input type="checkbox" data-act="habit" data-id="${h.id}" data-d="${d}" ${h.log?.[d]?'checked':''} aria-label="${esc(h.title)} ${d}"></td>`).join('')}<td>🔥 ${streak(h)} ${h.freq==='Weekly'?'wk':'d'}</td><td>${habitRate(h,30)}%</td></tr>`).join('')}</table></div>`:'<p class="muted">Add a habit below.</p>')}
+  <div class="grid">${panel('Weekly completions',barChart(weeks.map(w=>fdate(w).replace(/ \d{4}$/,'')),[{name:'Check-ins',color:'var(--accent)',data:weeks.map(w=>sum(hs,h=>[...Array(7)].filter((_,i)=>h.log?.[addDays(w,i)]).length))}],String))}${panel('This month, day by day',barChart(mdays.map(d=>String(pd(d).getDate())),[{name:'Habits done',color:'#2f9e74',data:mdays.map(d=>hs.filter(h=>h.log?.[d]).length)}],String))}</div>
+  ${listView('habits',{cols:['title','freq','perWeek','description']})}`}
+P.growth=()=>tabbed('growth','Personal Development',[
+ ['goals','Goals',()=>listView('goals',{mode:'cards',cols:['category','target','priority','status','milestones'],card:g=>bar(goalProgress(g))+`<div class="small muted">${goalProgress(g)}% complete</div>`+(g.milestones||[]).map((m,i)=>`<label class="row small"><input type="checkbox" data-act="sub" data-c="goals" data-k="milestones" data-id="${g.id}" data-i="${i}" ${m.done?'checked':''}>${esc(m.text)}</label>`).join('')})],
+ ['habits','Habits',habitsTab],
+ ['challenges','Challenges',()=>listView('challenges',{mode:'cards',cols:['start','days','target','progress','status','rules'],card:x=>bar(x.status==='Completed'?100:pct(x.progress,x.target))+`<div class="small muted">${x.start&&x.days?Math.max(0,daysBetween(today(),addDays(x.start,x.days-1)))+' day(s) left':''}</div>`,extra:x=>btn('bump','+1','sm',`data-id="${x.id}"`)})]]);
+A.bump=el=>{const x=byId('challenges',el.dataset.id),p=(x.progress||0)+1;put('challenges',{progress:p,...(x.target&&p>=x.target?{status:'Completed'}:{})},x.id);render()};
+A.sub=el=>{const {c,id,k,i}=el.dataset,a=byId(c,id)[k].map(x=>({...x}));a[i].done=!a[i].done;put(c,{[k]:a},id);render()};
+
+/* ===== PROJECTS & TO-DO ===== */
+const taskList=(o={})=>listView('tasks',{modes:['list','table','kanban','cards'],mode:'list',group:'status',cols:['title','due','priority','category','list','status','module','project','subject','subtasks'],
+  card:t=>(t.subtasks||[]).map((s,i)=>`<label class="row small"><input type="checkbox" data-act="sub" data-c="tasks" data-k="subtasks" data-id="${t.id}" data-i="${i}" ${s.done?'checked':''}>${esc(s.text)}</label>`).join(''),...o});
+let taskListFilter='';
+P.todo=()=>head('To-Do List',btn('quick','＋ New task','primary sm','data-c="tasks"'))+`<div class="row" style="margin-bottom:10px">${['',...S.settings.lists.taskLists].map(l=>btn('tl',esc(l||'All lists'),'sm '+(taskListFilter===l?'on':''),`data-v="${esc(l)}"`)).join('')}</div>`+taskList({key:'todo',filter:t=>!taskListFilter||t.list===taskListFilter,preset:taskListFilter?{list:taskListFilter}:{}});
+A.tl=el=>{taskListFilter=el.dataset.v;render()};
+P.projects=()=>{
+  if(route[1]==='view'&&byId('projects',route[2])){const p=byId('projects',route[2]);return head(p.title,`<a class="btn sm" href="#projects/all">← Projects</a>${btn('edit','Edit project','sm',`data-c="projects" data-id="${p.id}"`)}`)+
+    `<div class="stack"><div class="card"><div class="row"><span class="chip">${esc(p.status)}</span><span class="chip">${esc(p.priority)}</span>${due(p.deadline)}</div>${bar(projectProgress(p))}<p>${esc(p.description)}</p><p class="muted" style="white-space:pre-wrap">${esc(p.notes)}</p></div>${taskList({key:'projTasks',filter:t=>t.project===p.id,preset:{project:p.id}})}</div>`}
+  return tabbed('projects','Projects',[
+   ['all','Projects',()=>listView('projects',{mode:'cards',open:'projects/view',cols:['start','deadline','status','priority','description'],card:p=>bar(projectProgress(p))+`<div class="small muted">${projectProgress(p)}% · ${live('tasks').filter(t=>t.project===p.id).length} task(s)</div>`})],
+   ['overview','Overview',()=>{const ps=live('projects'),ts=live('tasks');return `<div class="stats">${stat('Active projects',ps.filter(p=>p.status==='Active').length)}${stat('Open tasks',ts.filter(t=>!isDone(t)).length)}${stat('Overdue',ts.filter(t=>!isDone(t)&&t.due&&t.due<today()).length,'bad')}${stat('Completed tasks',ts.filter(isDone).length)}</div><div class="grid">${panel('Progress',rowsOr(ps.map(p=>prog(p.title,projectProgress(p))),'No projects yet.'))}${panel('Tasks by status',donut(S.settings.lists.taskStatuses.map(s=>({label:s,value:ts.filter(t=>t.status===s).length})),String))}</div>`}],
+   ['tasks','All tasks',()=>taskList()],
+   ['board','Kanban board',()=>taskList({key:'board',mode:'kanban',modes:['kanban','list','table']})],
+   ['calendar','Task calendar',()=>calendarView(e=>e.c==='tasks'||e.c==='projects','month')]])};
+
+/* ===== INVENTORY ===== */
+P.inventory=()=>tabbed('inventory','Personal Inventory',[
+ ['shopping','Shopping list',()=>{const s=live('shopping').filter(x=>!x.bought);return `<div class="stats">${stat('Items to buy',s.length)}${stat('Estimated cost',money(sum(s,x=>(x.price||0)*(x.qty||1))))}</div>`+listView('shopping')}],
+ ['wishlist','Wishlist',()=>listView('wishlist',{mode:'cards'})],
+ ['memberships','Subscriptions & memberships',()=>'<p class="muted">These are the same records as Finance → Subscriptions, so nothing is entered twice. Free memberships can use amount 0.</p>'+recurringView('inv')],
+ ['records','Personal records',()=>listView('records',{mode:'cards',card:r=>(r.checklist||[]).map((s,i)=>`<label class="row small"><input type="checkbox" data-act="sub" data-c="records" data-k="checklist" data-id="${r.id}" data-i="${i}" ${s.done?'checked':''}>${esc(s.text)}</label>`).join('')})]]);
+
+/* ===== FINANCE ===== */
+const fin={preset:'month',from:'',to:'',account:'',category:'',type:''};
+function finRange(){const t=today(),y=t.slice(0,4);
+  if(fin.preset==='day')return [t,t];if(fin.preset==='week')return [weekStart(t),addDays(weekStart(t),6)];
+  if(fin.preset==='month')return periodOf({period:'Monthly'});if(fin.preset==='year')return [y+'-01-01',y+'-12-31'];
+  if(fin.preset==='custom')return [fin.from||'0000-01-01',fin.to||'9999-12-31'];return ['0000-01-01','9999-12-31']}
+function filtered(){const [f,t]=finRange();return txns().filter(x=>x.date>=f&&x.date<=t&&(!fin.account||x.account===fin.account||x.toAccount===fin.account)&&(!fin.category||x.category===fin.category||x.subcategory===fin.category)&&(!fin.type||x.type===fin.type))}
+const opt=(v,l,cur)=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(l)}</option>`;
+const filterBar=()=>`<div class="card row"><select data-fin="preset" aria-label="Period">${[['day','Today'],['week','This week'],['month','This month'],['year','This year'],['all','All time'],['custom','Custom range']].map(([v,l])=>opt(v,l,fin.preset)).join('')}</select>
+ ${fin.preset==='custom'?`<input type="date" data-fin="from" value="${fin.from}" aria-label="From"><input type="date" data-fin="to" value="${fin.to}" aria-label="To">`:''}
+ <select data-fin="account" aria-label="Account">${opt('','All accounts',fin.account)}${kept('accounts').map(a=>opt(a.id,a.name,fin.account)).join('')}</select>
+ <select data-fin="category" aria-label="Category">${opt('','All categories',fin.category)}${live('categories').map(c=>opt(c.id,c.name,fin.category)).join('')}</select>
+ <select data-fin="type" aria-label="Type">${opt('','All types',fin.type)}${['income','expense','transfer','refund','adjustment'].map(x=>opt(x,x,fin.type)).join('')}</select></div>`;
+function spendBy(list,kind='expense'){const m={};list.forEach(t=>{const sign=t.type===kind?1:kind==='expense'&&t.type==='refund'?-1:0;if(!sign)return;const v=toBase(t.amount,curOf(t.account));if(v===null)return;m[t.category||'']=(m[t.category||'']||0)+sign*v});
+  return Object.entries(m).map(([id,value])=>{const c=byId('categories',id);return {label:c?c.name:'Uncategorised',value,color:c?safeColor(c.colour):undefined}})}
+const rateWarn=m=>m?`<p class="warn">Some amounts are in a currency with no exchange rate, so they are left out of totals. Add rates in Settings → General.</p>`:'';
+const STATS={available:['Total available balance',(p)=>money(p.avail)],income:['Total income',(p,t)=>money(t.inc),'good'],expense:['Total expenses',(p,t)=>money(t.exp),'bad'],net:['Net cash flow',(p,t)=>money(t.net)],savings:['Total savings (goals)',p=>money(p.savings)],assets:['Total assets',p=>money(p.assets)],liabilities:['Total liabilities',p=>money(p.liab)],networth:['Net worth',p=>money(p.net)]};
+const CHARTS={ie:'Income vs expenses',cat:'Spending by category',trend:'Monthly spending trend',accounts:'Account balance distribution',savings:'Savings progress',budgets:'Budget utilisation',flow:'Cash flow trend',sources:'Income sources'};
+function chart(k,list){
+  const months=[...Array(6)].map((_,i)=>addMonths(today().slice(0,8)+'01',i-5).slice(0,7));
+  const base=txns().filter(x=>(!fin.account||x.account===fin.account||x.toAccount===fin.account)&&(!fin.category||x.category===fin.category||x.subcategory===fin.category)&&(!fin.type||x.type===fin.type));
+  const m=months.map(mm=>totals(base.filter(x=>x.date.startsWith(mm)))),lab=months.map(x=>MONTHS[+x.slice(5)-1]);
+  if(k==='ie'){const t=totals(list);return barChart(['Selected period'],[{name:'Income',color:'#2f9e74',data:[t.inc]},{name:'Expenses',color:'#e0704f',data:[t.exp]}])}
+  if(k==='cat')return donut(spendBy(list));
+  if(k==='sources')return donut(spendBy(list,'income').map((x,i)=>({...x,color:PALETTE[i%PALETTE.length]})));
+  if(k==='trend')return barChart(lab,[{name:'Expenses',color:'#e0704f',data:m.map(x=>x.exp)}]);
+  if(k==='flow')return barChart(lab,[{name:'Net cash flow',color:'var(--accent)',data:m.map(x=>x.net)}]);
+  if(k==='accounts')return donut(kept('accounts').filter(a=>!fin.account||a.id===fin.account).map(a=>({label:a.name,value:toBase(balance(a),a.currency)||0,color:safeColor(a.colour)})).map((x,i)=>({...x,color:PALETTE[i%PALETTE.length]})));
+  if(k==='savings')return rowsOr(live('savings').map(g=>prog(g.name,pct(savedOf(g),g.target))),'No savings goals yet.');
+  if(k==='budgets')return rowsOr(live('budgets').map(b=>{const u=budgetUse(b);return prog(b.name,u.p,u.p+'%',true)}),'No budgets yet.')}
+function finOverview(){const p=position(),list=filtered(),t=totals(list);
+  return filterBar()+rateWarn(p.missing||t.missing)+`<div class="row" style="justify-content:flex-end">${btn('finCfg','Choose statistics & charts','sm')}</div><div class="stats">${S.settings.finStats.filter(k=>STATS[k]).map(k=>stat(STATS[k][0],STATS[k][1](p,t),STATS[k][2])).join('')}</div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))">${S.settings.finCharts.filter(k=>CHARTS[k]).map(k=>panel(CHARTS[k],chart(k,list))).join('')}</div>
+  <p class="small muted">Balances are current. Income, expenses and cash flow follow the filters. Transfers and adjustments are never counted as income or expense.</p>`}
+A.finCfg=()=>{const rows=(obj,sel,name,label)=>[...sel,...Object.keys(obj).filter(k=>!sel.includes(k))].map(k=>`<div class="row" style="flex-wrap:nowrap" data-item="${name}" data-k="${k}"><input type="checkbox" ${sel.includes(k)?'checked':''} aria-label="Show"><span class="grow">${esc(label(obj[k]))}</span><button type="button" class="btn sm" data-up aria-label="Move up">↑</button></div>`).join('');
+  const m=openModal('Finance dashboard',`<h3>Statistics</h3><div class="stack">${rows(STATS,S.settings.finStats,'s',x=>x[0])}</div><h3 style="margin-top:14px">Charts</h3><div class="stack">${rows(CHARTS,S.settings.finCharts,'c',x=>x)}</div>`,'<button type="submit" class="btn primary">Save</button>');
+  m.el.addEventListener('click',e=>{const u=e.target.closest('[data-up]');if(u){const r=u.parentElement;r.previousElementSibling?.before(r)}});
+  $('form',m.el).addEventListener('submit',()=>{const g=n=>$$(`[data-item="${n}"]`,m.el).filter(r=>$('input',r).checked).map(r=>r.dataset.k);S.settings.finStats=g('s');S.settings.finCharts=g('c');save();m.close(true);render()})};
+function accountsTab(){const groups=live('accounts');return `<div class="stats">${groups.map(a=>`<div class="card stat" style="border-top:3px solid ${safeColor(a.colour)}"><small>${esc(a.name)} · ${esc(a.type)}</small><b class="${balance(a)<0?'bad':''}">${money(balance(a),a.currency)}</b></div>`).join('')}</div>`+
+  listView('accounts',{cols:['name','type','start','currency','institution','status'],extra:a=>`<span class="chip">Now ${money(balance(a),a.currency)}</span> `})}
+function budgetsTab(){return listView('budgets',{mode:'cards',modes:['cards','table'],card:b=>{const u=budgetUse(b);return bar(u.p,true)+`<div class="small">Allocated ${money(b.amount)}<br>Spent ${money(u.spent)}<br>Remaining <b class="${u.left<0?'bad':'good'}">${money(u.left)}</b> · ${u.p}% used</div>${u.left<0?'<div class="bad">⚠ Over budget</div>':u.p>=80?'<div class="warn">⚠ Nearly used up</div>':''}<div class="small muted">${fdate(u.from)} – ${fdate(u.to)}</div>`}})}
+function savingsTab(){return listView('savings',{mode:'cards',modes:['cards','table'],cols:['date','account','description'],card:g=>{const s=savedOf(g),p=pct(s,g.target),days=g.date?daysBetween(today(),g.date):null;return bar(p)+`<div class="small">${money(s)} of ${money(g.target)} · ${p}%${days>0&&s<g.target?`<br>Save about ${money(Math.ceil((g.target-s)/Math.max(1,days/30.4)))} a month`:''}</div>`},
+  extra:g=>btn('contrib','＋ Add','sm',`data-id="${g.id}" data-s="1"`)+btn('contrib','− Withdraw','sm',`data-id="${g.id}" data-s="-1"`)})+
+  '<p class="small muted">Savings entries earmark money toward a goal. They do not change account balances; use a transfer if money actually moved.</p><h2>Contribution history</h2>'+listView('contribs',{sort:'date',dir:-1,noAdd:true})}
+A.contrib=el=>{const g=byId('savings',el.dataset.id),out=el.dataset.s==='-1';const m=openModal((out?'Withdraw from ':'Add to ')+g.name,`<div class="form"><label class="field"><span>Amount *</span><input name="amt" inputmode="decimal" autofocus></label><label class="field"><span>Date</span><input type="date" name="date" value="${today()}"></label><label class="field full"><span>Note</span><input name="note"></label></div><div class="err"></div>`,'<button type="button" class="btn" data-x>Cancel</button><button type="submit" class="btn primary">Save</button>');
+  $('form',m.el).addEventListener('submit',e=>{const f=e.target,v=parseMoney(f.amt.value),er=$('.err',m.el);if(!(v>0))return er.textContent='Enter an amount above zero.';if(!isDate(f.date.value))return er.textContent='Choose a date.';if(out&&v>savedOf(g))return er.textContent='You cannot withdraw more than '+money(savedOf(g))+'.';
+    put('contribs',{goal:g.id,amount:out?-v:v,date:f.date.value,note:f.note.value.trim()});m.close(true);toast('Saved');render()})};
+function recurringView(key){const act=live('recurring').filter(r=>r.status==='Active'&&r.type!=='income');let monthly=0,miss=false;act.forEach(r=>{const v=toBase(monthlyCost(r),curOf(r.account));if(v===null)miss=true;else monthly+=v});
+  const up=live('recurring').filter(r=>r.status==='Active'&&r.next&&r.next<=addDays(today(),30)).sort((a,b)=>a.next<b.next?-1:1);
+  return rateWarn(miss)+`<div class="stats">${stat('Estimated monthly cost',money(monthly))}${stat('Estimated yearly cost',money(monthly*12))}</div>`+
+  panel('Upcoming in 30 days',rowsOr(up.map(r=>`<li><span class="grow">${esc(r.name)} ${due(r.next)}</span><span>${money(r.amount,curOf(r.account))}</span>${btn('pay','Record payment','sm',`data-id="${r.id}"`)}</li>`),'Nothing due.'))+
+  listView('recurring',{key:'rec'+key,sort:'next',cols:['name','kind','amount','freq','next','account','category','status','auto']})}
+A.pay=el=>{const r=byId('recurring',el.dataset.id);if(!r.account)return toast('Edit this item and choose an account first.');
+  confirmBox(`Record ${money(r.amount,curOf(r.account))} for "${r.name}" dated ${fdate(r.next)}?`,()=>{postRecurring(r);toast('Payment recorded')},{ok:'Record',danger:false})};
+function reportsTab(){const list=filtered().sort((a,b)=>a.date<b.date?-1:1),t=totals(list),[f,to]=finRange();
+  const cats=spendBy(list).sort((a,b)=>b.value-a.value),inc=spendBy(list,'income').sort((a,b)=>b.value-a.value);
+  const contrib=sum(kept('contribs').filter(c=>c.date>=f&&c.date<=to),c=>c.amount);
+  return filterBar()+rateWarn(t.missing)+`<div class="stats">${stat('Income',money(t.inc),'good')}${stat('Expenses',money(t.exp),'bad')}${stat('Net',money(t.net))}${stat('Net saved to goals',money(contrib))}${stat('Transactions',list.length)}</div>
+  <div class="grid">${panel('Expenses by category',rowsOr(cats.map(c=>`<li><span>${esc(c.label)}</span><span>${money(c.value)}</span></li>`),'None.'))}${panel('Income by category',rowsOr(inc.map(c=>`<li><span>${esc(c.label)}</span><span>${money(c.value)}</span></li>`),'None.'))}</div>
+  <div class="row">${btn('report','Download report (CSV)','primary')}${btn('print','Print / save as PDF')}</div>`}
+A.report=()=>csvDownload('transactions',filtered().sort((a,b)=>a.date<b.date?-1:1));
+A.print=()=>window.print();
+function reconcileTab(){const acc=live('accounts');
+  return panel('Compare with your real balance',acc.length?`<div class="scroll"><table><tr><th>Account</th><th class="num">Recorded</th><th>Actual balance</th><th></th></tr>${acc.map(a=>`<tr><td>${esc(a.name)}</td><td class="num">${money(balance(a),a.currency)}</td><td><input inputmode="decimal" data-actual="${a.id}" placeholder="0.00" style="min-width:110px"></td><td>${btn('recon','Check','sm',`data-id="${a.id}"`)}</td></tr>`).join('')}</table></div>`:'<p class="muted">Add an account first.</p>')+'<h2>Reconciliation and adjustment history</h2>'+listView('reconciliations',{noAdd:true,sort:'date',dir:-1})}
+A.recon=el=>{const a=byId('accounts',el.dataset.id),actual=parseMoney($(`[data-actual="${a.id}"]`).value);if(actual===null)return toast('Enter the actual balance, e.g. 250.00');
+  const rec=balance(a),diff=actual-rec,log=adj=>put('reconciliations',{date:today(),account:a.id,recorded:rec,actual,adjusted:adj});
+  if(!diff){log(false);toast('Matches exactly ✓');return render()}
+  const m=confirmBox(`Difference: ${money(diff,a.currency)}\nRecorded ${money(rec,a.currency)}, actual ${money(actual,a.currency)}.\n\nCreate an adjustment transaction so the account matches?`,()=>{put('transactions',{type:'adjustment',title:'Reconciliation adjustment',amount:diff,date:today(),account:a.id});log(true);toast('Balance adjusted')},{ok:'Adjust balance',danger:false,extra:'<button type="button" class="btn" data-only>Record only</button>'});
+  $('[data-only]',m.el).onclick=()=>{log(false);m.close(true);render()}};
+P.finance=()=>tabbed('finance','Finance',[
+ ['overview','Overview',finOverview],
+ ['transactions','Transactions',()=>listView('transactions',{sort:'date',dir:-1,hide:['toAmount','description','notes','reference','subcategory'],modes:['table','list','cards'],extra:t=>btn('view','👁','sm',`data-c="transactions" data-id="${t.id}" aria-label="View details"`)})],
+ ['accounts','Accounts',accountsTab],['budgets','Budgets',budgetsTab],['savings','Savings',savingsTab],
+ ['subscriptions','Subscriptions',()=>recurringView('fin')],
+ ['categories','Categories',()=>listView('categories',{cols:['name','kind','parent','icon'],extra:c=>c.parent?'':btn('add','＋ Sub','sm',`data-c="categories" data-preset="${esc(JSON.stringify({parent:c.id,kind:c.kind,colour:c.colour}))}"`)+btn('add','＋ Budget','sm',`data-c="budgets" data-preset="${esc(JSON.stringify({category:c.id,name:c.name}))}"`)})],
+ ['reports','Reports',reportsTab],['reconcile','Reconcile',reconcileTab]],btn('quick','＋ Transaction','primary sm','data-c="transactions"'));
+A.view=el=>{const {c,id}=el.dataset,r=byId(c,id);openModal(titleOf(c,r),`<table>${schema(c).f.filter(f=>show(f,r,c)).map(f=>`<tr><th>${esc(f.l)}</th><td style="white-space:pre-wrap">${f.t==='long'?esc(r[f.k]):show(f,r,c)}</td></tr>`).join('')}<tr><th>Last updated</th><td>${new Date(r.updated).toLocaleString()}</td></tr></table>`,btn('editFromView','Edit','primary',`data-c="${c}" data-id="${id}"`))};
+A.editFromView=el=>{modals.at(-1).close(true);A.edit(el)};
+
+/* ===== CALENDAR =====
+   Events are stored once. Deadlines from other modules are computed on the fly, never copied. */
+const LINKS=[['tasks','due','☑'],['assessments','deadline','📝'],['sessions','date','⏱'],['chapters','revision','↻'],['projects','deadline','📁'],['goals','target','🏁'],['savings','date','🐷'],['recurring','next','🔁'],['records','expiry','🗂']];
+function calItems(from,to,filter){const out=[];const add=(d,o)=>{if(isDate(d)&&d>=from&&d<=to)out.push({d,...o})};
+  live('events').forEach(e=>{const len=e.end?daysBetween(e.date,e.end):0;let d=e.date,i=0;const anchor=pd(e.date).getDate();
+    while(d&&d<=to&&i<2000){if(e.until&&d>e.until)break;for(let k=0;k<=Math.min(len,62);k++)add(addDays(d,k),{t:e.title,c:'events',id:e.id,time:e.time,color:safeColor(e.colour),ic:''});
+      if(!e.repeat)break;i++;d=e.repeat==='Daily'?addDays(e.date,i):e.repeat==='Weekly'?addDays(e.date,7*i):addMonths(e.date,e.repeat==='Yearly'?12*i:i,anchor)}});
+  LINKS.forEach(([c,k,ic])=>live(c).forEach(r=>add(r[k],{t:titleOf(c,r),c,id:r.id,k,ic,time:r.time,color:safeColor(byId('subjects',r.subject)?.colour||r.colour)})));
+  S.modules.filter(m=>!m.deletedAt&&!m.archived).forEach(m=>m.fields.filter(f=>f.t==='date').forEach(f=>live('m:'+m.id).forEach(r=>add(r[f.k],{t:titleOf('m:'+m.id,r),c:'m:'+m.id,id:r.id,k:f.k,ic:m.icon,color:safeColor(m.colour)}))));
+  return out.filter(e=>!filter||filter(e)).sort((a,b)=>(a.d+(a.time||''))<(b.d+(b.time||''))?-1:1)}
+const cal={view:'',date:today()};
+const evBtn=e=>`<button type="button" class="ev" style="border-color:${e.color}" draggable="true" data-ev="${e.c}|${e.id}|${e.k||'date'}|${e.d}" data-act="edit" data-c="${e.c}" data-id="${e.id}" title="${esc(e.t)}">${esc(e.ic)} ${e.time?esc(e.time)+' ':''}${esc(e.t)}</button>`;
+function calendarView(filter,def){const v=cal.view||def||'month',d=cal.date,D=pd(d);let body,title;
+  if(v==='month'){const first=iso(new Date(D.getFullYear(),D.getMonth(),1)),start=weekStart(first),items=calItems(start,addDays(start,41),filter);
+    title=MONTHS[D.getMonth()]+' '+D.getFullYear();
+    body=`<div class="scroll"><div class="cal" style="min-width:560px">${DOW.map(x=>`<div class="dh">${x}</div>`).join('')}${[...Array(42)].map((_,i)=>{const x=addDays(start,i),it=items.filter(e=>e.d===x);return `<div data-day="${x}" class="${x===today()?'today':''} ${pd(x).getMonth()!==D.getMonth()?'other':''}" data-act="calNew" data-d="${x}"><span class="num">${pd(x).getDate()}</span>${it.slice(0,3).map(evBtn).join('')}${it.length>3?`<button type="button" class="ev" data-act="calDay" data-d="${x}">+${it.length-3} more</button>`:''}</div>`}).join('')}</div></div>`}
+  else if(v==='week'){const start=weekStart(d),items=calItems(start,addDays(start,6),filter);title=fdate(start)+' – '+fdate(addDays(start,6));
+    body=`<div class="scroll"><div class="week">${DOW.map((n,i)=>{const x=addDays(start,i);return `<div class="col" data-day="${x}" style="min-width:0"><h3>${n} ${pd(x).getDate()}</h3>${items.filter(e=>e.d===x).map(evBtn).join('')}${btn('calNew','＋','sm',`data-d="${x}" aria-label="Add event"`)}</div>`}).join('')}</div></div>`}
+  else{const from=d,to=v==='day'?d:addDays(d,60),items=calItems(from,to,filter);title=v==='day'?fdate(d):'Agenda from '+fdate(d);
+    body=`<div class="card">${rowsOr(items.map(e=>`<li><span class="small" style="width:110px;flex:none">${esc(fdate(e.d))} ${esc(e.time||'')}</span><span class="grow">${evBtn(e)}</span></li>`),'Nothing scheduled.')}${btn('calNew','＋ Event','sm primary',`data-d="${d}"`)}</div>`}
+  return `<div class="stack"><div class="row">${btn('calNav','‹','sm','data-n="-1" aria-label="Previous"')}${btn('calNav','Today','sm','data-n="0"')}${btn('calNav','›','sm','data-n="1" aria-label="Next"')}<b>${esc(title)}</b><span style="margin-left:auto" class="row">${['month','week','day','agenda'].map(x=>btn('calView',x,'sm '+(x===v?'on':''),`data-v="${x}"`)).join('')}</span></div>${body}<p class="small muted">Tap an item to edit it. Drag to another day to move it, or change its date in the edit form. Repeating events move as a whole series.</p></div>`}
+P.calendar=()=>head('Calendar & Planning',btn('add','＋ Event','primary sm','data-c="events"'))+calendarView()+`<h2 style="margin-top:18px">All events</h2>`+listView('events',{sort:'date',cols:['title','date','time','category','repeat','location']});
+A.calView=el=>{cal.view=el.dataset.v;render()};
+A.calNav=el=>{const n=+el.dataset.n,v=cal.view||(route[0]==='projects'?'month':'month');cal.date=!n?today():v==='month'?addMonths(cal.date.slice(0,8)+'01',n):addDays(cal.date,n*(v==='day'?1:v==='week'?7:60));render()};
+A.calNew=el=>openForm('events',null,{date:el.dataset.d});
+A.calDay=el=>{cal.view='day';cal.date=el.dataset.d;render()};
+function moveEvent(spec,to){const [c,id,k,from]=spec.split('|'),r=byId(c,id);if(!r||from===to)return;const patch={[k]:addDays(r[k],daysBetween(from,to))};if(c==='events'&&r.end)patch.end=addDays(r.end,daysBetween(from,to));put(c,patch,id);toast('Moved to '+fdate(patch[k]));render()}
+
+/* ===== NOTES ===== */
+const noteUi={q:'',folder:'',tag:'',arch:false};
+const ALLOWED=new Set(['B','STRONG','I','EM','U','S','STRIKE','H2','H3','P','DIV','BR','UL','OL','LI','BLOCKQUOTE','PRE']);
+/* Allow-list sanitiser: keeps basic formatting, drops every attribute and unknown element. */
+function cleanHtml(html){const doc=new DOMParser().parseFromString(html||'','text/html');
+  const walk=n=>[...n.childNodes].map(x=>x.nodeType===3?esc(x.nodeValue):x.nodeType!==1||/^(SCRIPT|STYLE|IFRAME|OBJECT|TEMPLATE)$/.test(x.tagName)?'':ALLOWED.has(x.tagName)?(x.tagName==='BR'?'<br>':`<${x.tagName.toLowerCase()}>${walk(x)}</${x.tagName.toLowerCase()}>`):walk(x)).join('');
+  return walk(doc.body)}
+const folderPath=id=>folderChain(id).reverse().map(i=>byId('folders',i)?.name).filter(Boolean).join(' / ');
+const tagsOf=n=>(n.tags||'').split(',').map(t=>t.trim()).filter(Boolean);
+function noteRows(){const q=noteUi.q.toLowerCase();return kept('notes').filter(n=>!!n.archived===noteUi.arch&&(!noteUi.folder||folderChain(n.folder).includes(noteUi.folder))&&(!noteUi.tag||tagsOf(n).includes(noteUi.tag))&&(!q||(n.title+' '+n.tags+' '+n.text).toLowerCase().includes(q))).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||b.updated-a.updated)}
+const noteList=()=>rowsOr(noteRows().map(n=>`<li><a class="grow" href="#notes/${n.id}">${n.pinned?'📌 ':''}<b>${esc(n.title)}</b><br><span class="small muted">${esc(folderPath(n.folder))} ${esc((n.text||'').slice(0,60))}</span></a></li>`),'No notes here.');
+function folderTree(parent='',depth=0){return live('folders').filter(f=>(f.parent||'')===parent).map(f=>`<div class="row" style="flex-wrap:nowrap;padding-left:${depth*14}px">${btn('folder','📂 '+esc(f.name),'sm grow '+(noteUi.folder===f.id?'on':''),`data-id="${f.id}"`)}${btn('edit','✎','sm',`data-c="folders" data-id="${f.id}" aria-label="Edit folder"`)}</div>`+(depth<8?folderTree(f.id,depth+1):'')).join('')}
+P.notes=()=>{const n=route[1]&&byId('notes',route[1]);
+  if(n&&!n.deletedAt)return head('Note',`<a class="btn sm" href="#notes">← All notes</a>${acts('notes',n)}`)+`<div class="card stack"><input id="ntitle" value="${esc(n.title)}" aria-label="Title" style="font-size:1.2rem;font-weight:600" data-note="${n.id}">
+    <div class="row"><select id="nfolder" aria-label="Folder"><option value="">No folder</option>${live('folders').map(f=>opt(f.id,folderPath(f.id),n.folder)).join('')}</select><input id="ntags" placeholder="tags, comma separated" value="${esc(n.tags)}" aria-label="Tags"><label class="row"><input type="checkbox" id="npin" ${n.pinned?'checked':''}> Pinned</label><span class="small muted" id="nstatus">Saves automatically</span></div>
+    <div class="row">${[['bold','<b>B</b>'],['italic','<i>I</i>'],['underline','<u>U</u>'],['strikeThrough','<s>S</s>'],['formatBlock:h2','H1'],['formatBlock:h3','H2'],['formatBlock:p','¶'],['insertUnorderedList','• List'],['insertOrderedList','1. List'],['formatBlock:blockquote','❝']].map(([c,l])=>btn('fmt',l,'sm',`data-cmd="${c}"`)).join('')}</div>
+    <div class="editor" id="neditor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note content">${cleanHtml(n.html||esc(n.text).replace(/\n/g,'<br>'))}</div></div>`;
+  const tags=[...new Set(live('notes').flatMap(tagsOf))];
+  return head('Notes & Knowledge',btn('newNote','＋ Note','primary sm')+btn('add','＋ Folder','sm','data-c="folders"'))+`<div class="card" style="margin-bottom:var(--gap)"><form class="row" id="quicknote" style="flex-wrap:nowrap"><input id="qn" placeholder="Quick note — type and press Enter" aria-label="Quick note"><button class="btn">Save</button></form></div>
+   <div class="split"><div class="card stack">${btn('folder','All notes','sm '+(noteUi.folder?'':'on'),'data-id=""')}${folderTree()}<div>${tags.map(t=>btn('tag','#'+esc(t),'sm '+(noteUi.tag===t?'on':''),`data-t="${esc(t)}"`)).join(' ')}</div></div>
+   <div class="card"><div class="row"><input type="search" id="nsearch" placeholder="Search notes…" value="${esc(noteUi.q)}" aria-label="Search notes"><label class="row small"><input type="checkbox" id="narch" ${noteUi.arch?'checked':''}> Archived</label></div><div id="nlist">${noteList()}</div></div></div>`};
+A.folder=el=>{noteUi.folder=el.dataset.id;render()};
+A.tag=el=>{noteUi.tag=noteUi.tag===el.dataset.t?'':el.dataset.t;render()};
+A.newNote=()=>{const n=put('notes',{title:'Untitled note',folder:noteUi.folder,tags:'',text:'',html:''});location.hash='notes/'+n.id};
+A.fmt=el=>{const [c,v]=el.dataset.cmd.split(':');$('#neditor').focus();document.execCommand(c,false,v);saveNoteSoon()};
+let noteTimer=0;
+function flushNote(){if(!noteTimer)return;clearTimeout(noteTimer);noteTimer=0;const t=$('#ntitle');if(!t)return;const e=$('#neditor');
+  if(put('notes',{title:t.value.trim()||'Untitled note',folder:$('#nfolder').value,tags:$('#ntags').value,pinned:$('#npin').checked,html:cleanHtml(e.innerHTML),text:e.innerText},t.dataset.note)&&$('#nstatus'))$('#nstatus').textContent=saveError?'Not saved':'Saved ✓'}
+function saveNoteSoon(){clearTimeout(noteTimer);noteTimer=setTimeout(flushNote,500);const s=$('#nstatus');if(s)s.textContent='Saving…'}
+
+/* ===== CUSTOM MODULE BUILDER ===== */
+const BUILTIN_TEMPLATES=[
+ ['Reading Tracker','📚',[['Title','text'],['Author','text'],['Status','status',['To read','Reading','Finished']],['Rating','rating'],['Finished on','date'],['Notes','long']]],
+ ['Travel Planner','✈️',[['Destination','text'],['Status','status',['Idea','Planned','Booked','Done']],['Start date','date'],['Budget','money'],['Activities','multi',['Food','Nature','Museums','Shopping']],['Link','url']]],
+ ['Business Manager','💼',[['Client / order','text'],['Status','status',['Lead','In progress','Delivered','Paid']],['Value','money'],['Due date','date'],['Notes','long']]],
+ ['Content Planner','🎬',[['Idea','text'],['Status','status',['Idea','Drafting','Scheduled','Published']],['Platform','select',['Instagram','TikTok','YouTube','Blog']],['Publish date','date'],['Link','url']]],
+ ['Recipe Collection','🍳',[['Recipe','text'],['Meal','select',['Breakfast','Lunch','Dinner','Snack']],['Ingredients','long'],['Steps','long'],['Rating','rating']]],
+ ['Learning Tracker','🧠',[['Skill / course','text'],['Status','status',['Planned','Learning','Completed']],['Hours','number'],['Link','url'],['Certificate','check']]],
+ ['Event Management','🎉',[['Event','text'],['Date','date'],['Venue','text'],['Status','status',['Planning','Confirmed','Done']],['Budget','money']]]];
+const tmplFields=f=>f.map(([l,t,o],i)=>({k:'x'+i+uid(),l,t,options:o||[]}));
+const liveModules=()=>S.modules.filter(m=>!m.deletedAt&&!m.archived).sort((a,b)=>a.order-b.order);
+P.modules=()=>head('Custom Modules',btn('build','＋ New module','primary sm'))+`<div class="stack"><div class="grid">${liveModules().map(m=>`<div class="card" style="border-top:3px solid ${safeColor(m.colour)}"><h2><a href="#m/${m.id}">${esc(m.icon)} ${esc(m.name)}</a></h2><p class="muted">${esc(m.description)}</p><p class="small">${live('m:'+m.id).length} record(s)</p><div class="row">${btn('build','Edit','sm',`data-id="${m.id}"`)}${btn('modArchive','Archive','sm',`data-id="${m.id}"`)}${btn('modExport','Export','sm',`data-id="${m.id}"`)}${btn('modDelete','Delete','sm danger',`data-id="${m.id}"`)}</div></div>`).join('')||'<p class="muted">No custom modules yet. Start from a template below or create a blank one.</p>'}</div>
+  ${panel('Templates',`<div class="row">${BUILTIN_TEMPLATES.map((t,i)=>btn('build',t[1]+' '+esc(t[0]),'sm',`data-b="${i}"`)).join('')}</div>${S.templates.length?'<h3 style="margin-top:12px">Your templates</h3>':''}<div class="row">${S.templates.map(t=>`<span class="row">${btn('build',esc(t.icon)+' '+esc(t.name),'sm',`data-t="${t.id}"`)}${btn('tmplDel','✕','sm',`data-id="${t.id}" aria-label="Delete template"`)}</span>`).join('')}</div>`)}
+  ${S.modules.some(m=>m.archived&&!m.deletedAt)?panel('Archived modules',rowsOr(S.modules.filter(m=>m.archived&&!m.deletedAt).map(m=>`<li><span class="grow">${esc(m.icon)} ${esc(m.name)}</span>${btn('modArchive','Unarchive','sm',`data-id="${m.id}"`)}</li>`),'')):''}</div>`;
+P.m=()=>{const m=S.modules.find(x=>x.id===route[1]&&!x.deletedAt);if(!m)return head('Module not found')+'<a href="#modules">Back to modules</a>';const c='m:'+m.id;
+  return head(m.icon+' '+m.name,btn('build','Edit module','sm',`data-id="${m.id}"`)+btn('modExport','Export','sm',`data-id="${m.id}"`)+btn('saveTmpl','Save as template','sm',`data-id="${m.id}"`))+(m.description?`<p class="muted">${esc(m.description)}</p>`:'')+listView(c,{modes:['table','list','cards','kanban'],mode:m.layout||'table'})};
+const fieldRow=f=>`<div class="card" data-field="${f.k}" style="margin-bottom:8px"><div class="row" style="flex-wrap:nowrap"><input data-fl-name placeholder="Field name" value="${esc(f.l)}" aria-label="Field name"><select data-fl-type aria-label="Field type" style="width:150px">${FIELD_TYPES.map(([v,l])=>opt(v,l,f.t)).join('')}</select></div>
+  <div class="row" style="flex-wrap:nowrap;margin-top:6px"><input data-fl-opts placeholder="Options, comma separated (dropdown, multi-select, status)" value="${esc((f.options||[]).join(', '))}" aria-label="Options"><button type="button" class="btn sm" data-up aria-label="Move up">↑</button><button type="button" class="btn sm danger" data-del aria-label="Remove field">✕</button></div></div>`;
+function readFields(root){return $$('[data-field]',root).map(r=>{const t=$('[data-fl-type]',r).value;let options=[...new Set($('[data-fl-opts]',r).value.split(',').map(s=>s.trim()).filter(Boolean))];if(!options.length&&t==='status')options=['To do','In progress','Done'];if(!options.length&&t==='select')options=['Option 1'];return {k:r.dataset.field,l:$('[data-fl-name]',r).value.trim(),t,options}})}
+function wireFields(o){o.addEventListener('click',e=>{if(e.target.closest('[data-newfield]'))$('[data-fields]',o).insertAdjacentHTML('beforeend',fieldRow({k:'x'+uid(),l:'',t:'text'}));
+  const d=e.target.closest('[data-del]');if(d)d.closest('[data-field]').remove();const u=e.target.closest('[data-up]');if(u){const r=u.closest('[data-field]');r.previousElementSibling?.before(r)}})}
+A.build=el=>{const old=el.dataset.id&&S.modules.find(m=>m.id===el.dataset.id);
+  const tpl=el.dataset.b!=null?(t=>({name:t[0],icon:t[1],fields:tmplFields(t[2])}))(BUILTIN_TEMPLATES[el.dataset.b]):el.dataset.t?JSON.parse(JSON.stringify(S.templates.find(t=>t.id===el.dataset.t))):null;
+  const m=old||tpl||{name:'',icon:'🧩',fields:[{k:'x'+uid(),l:'Name',t:'text'}]};
+  const dlg=openModal(old?'Edit module':'New module',`<div class="form"><label class="field"><span>Module name *</span><input name="mname" value="${esc(m.name)}" autofocus></label><label class="field"><span>Icon (emoji)</span><input name="icon" value="${esc(m.icon)}" maxlength="4"></label>
+    <label class="field full"><span>Description</span><input name="desc" value="${esc(m.description)}"></label><label class="field"><span>Colour</span><input type="color" name="colour" value="${safeColor(m.colour||'#4f5bd5')}"></label><label class="field"><span>Default layout</span><select name="layout">${['table','list','cards','kanban'].map(x=>opt(x,x,m.layout||'table')).join('')}</select></label></div>
+    <h3 style="margin:12px 0 4px">Fields</h3><p class="small muted">The first field is the record’s title. For categories, add a Dropdown field and list your categories as its options. Kanban uses a Status or Dropdown field.</p><div data-fields>${m.fields.map(fieldRow).join('')}</div><button type="button" class="btn sm" data-newfield>＋ Add field</button><div class="err"></div>`,
+    '<button type="button" class="btn" data-x>Cancel</button><button type="submit" class="btn primary">Save module</button>',o=>wireFields(o));
+  $('form',dlg.el).addEventListener('submit',e=>{const f=e.target,fields=readFields(dlg.el),er=$('.err',dlg.el),name=f.mname.value.trim();
+    if(!name)return er.textContent='Give the module a name.';if(!fields.length||fields.some(x=>!x.l))return er.textContent='Every field needs a name, and there must be at least one.';
+    if(S.modules.some(x=>!x.deletedAt&&x!==old&&x.name.toLowerCase()===name.toLowerCase()))return er.textContent='Another module already has this name.';
+    const vals={name,icon:f.icon.value.trim()||'🧩',description:f.desc.value.trim(),colour:f.colour.value,layout:f.layout.value,fields};
+    const go=()=>{let id=old?.id;if(old){const oldName=old.name;Object.assign(old,vals);kept('tasks').filter(t=>t.module===oldName).forEach(t=>t.module=name);S.settings.views['m:'+id]=undefined}else{id=uid();S.modules.push({id,order:Date.now(),...vals});S.records[id]=[]}
+      save();dlg.close(true);toast('Module saved');location.hash='m/'+id;render()};
+    const removed=old?old.fields.filter(x=>!fields.some(y=>y.k===x.k)||fields.find(y=>y.k===x.k).t!==x.t):[];
+    if(removed.length&&live('m:'+old.id).length)confirmBox(`You removed or changed the type of: ${removed.map(x=>x.l).join(', ')}.\nStored values are kept in your backup but may not display. Continue?`,go);else go()})};
+A.modArchive=el=>{const m=S.modules.find(x=>x.id===el.dataset.id);m.archived=!m.archived;save();render()};
+const exportModule=m=>download(`lifehq-module-${m.name.replace(/\W+/g,'-')}-${today()}.json`,JSON.stringify({module:m,records:S.records[m.id]||[]},null,2),'application/json');
+A.modExport=el=>{const m=S.modules.find(x=>x.id===el.dataset.id);exportModule(m);csvDownload('m:'+m.id,kept('m:'+m.id))};
+A.modDelete=el=>{const m=S.modules.find(x=>x.id===el.dataset.id);const d=confirmBox(`Delete the module "${m.name}" and its ${kept('m:'+m.id).length} record(s)?\nIt stays in the recycle bin for ${S.settings.retention} days.`,()=>{m.deletedAt=Date.now();save();toast('Module moved to recycle bin');if(route[0]==='m')location.hash='modules'},{ok:'Delete module',extra:'<button type="button" class="btn" data-exp>Export first</button>'});$('[data-exp]',d.el).onclick=()=>exportModule(m)};
+A.saveTmpl=el=>{const m=S.modules.find(x=>x.id===el.dataset.id);S.templates=S.templates.filter(t=>t.name!==m.name);S.templates.push({id:uid(),name:m.name,icon:m.icon,description:m.description,colour:m.colour,layout:m.layout,fields:JSON.parse(JSON.stringify(m.fields))});save();toast('Template saved')};
+A.tmplDel=el=>confirmBox('Delete this template? Modules made from it are not affected.',()=>{S.templates=S.templates.filter(t=>t.id!==el.dataset.id);save()},{ok:'Delete'});
+
+/* ===== NOTIFICATIONS (in-app only) ===== */
+function notifications(){const t=today(),soon=addDays(t,7),out=[];
+  deadlines().filter(d=>d.d<=soon).forEach(d=>out.push({key:d.c+d.id+d.d,text:`${d.d<t?'Overdue':'Due'}: ${d.t} (${d.k}, ${fdate(d.d)})`,bad:d.d<t,href:{tasks:'todo',assessments:'study/assessments',projects:'projects/view/'+d.id}[d.c]}));
+  live('budgets').forEach(b=>{const u=budgetUse(b);if(u.p>=80)out.push({key:'b'+b.id+u.from+(u.p>100),text:`Budget "${b.name}" is at ${u.p}%`,bad:u.p>100,href:'finance/budgets'})});
+  live('recurring').filter(r=>r.status==='Active'&&r.next&&r.next<=soon).forEach(r=>out.push({key:'r'+r.id+r.next,text:`Payment ${r.next<t?'overdue':'coming'}: ${r.name} ${money(r.amount,curOf(r.account))} (${fdate(r.next)})`,bad:r.next<t,href:'finance/subscriptions'}));
+  live('goals').filter(g=>g.status==='Active').forEach(g=>{const p=goalProgress(g);if(g.target&&g.target<=soon)out.push({key:'g'+g.id+g.target,text:`Goal "${g.title}" target date ${fdate(g.target)} (${p}%)`,bad:g.target<t,href:'growth/goals'});
+    const n=(g.milestones||[]).filter(m=>m.done).length;if(n)out.push({key:'gm'+g.id+n,text:`Milestone reached: "${g.title}" ${n}/${g.milestones.length}`,href:'growth/goals'})});
+  live('savings').forEach(g=>{if(savedOf(g)>=g.target)out.push({key:'s'+g.id,text:`Savings goal "${g.name}" reached 🎉`,href:'finance/savings'})});
+  return out.filter(n=>!S.meta.dismissed[n.key])}
+P.alerts=()=>head('Notifications',btn('dismissAll','Dismiss all','sm'))+`<div class="card">${rowsOr(notifications().map(n=>`<li><a class="grow ${n.bad?'bad':''}" href="#${n.href}">${esc(n.text)}</a>${btn('dismiss','Dismiss','sm',`data-k="${esc(n.key)}"`)}</li>`),'You are all caught up.')}</div><p class="small muted">Reminders appear while Life HQ is open. A standalone file cannot notify you when it is closed.</p>`;
+A.dismiss=el=>{S.meta.dismissed[el.dataset.k]=1;save();render()};
+A.dismissAll=()=>{notifications().forEach(n=>S.meta.dismissed[n.key]=1);save();render()};
+
+/* ===== GLOBAL SEARCH ===== */
+const searchUi={q:'',type:''};
+function searchResults(){const q=searchUi.q.trim().toLowerCase();if(!q)return '<p class="muted">Type to search everything.</p>';
+  const colls=[...COLLS.filter(c=>!['contribs','reconciliations','revisions'].includes(c)),...S.modules.filter(m=>!m.deletedAt).map(m=>'m:'+m.id)];
+  const out=[];colls.filter(c=>!searchUi.type||c===searchUi.type).forEach(c=>{const s=schema(c);const hits=kept(c).filter(r=>s.f.some(f=>plain(f,r).toLowerCase().includes(q)));
+    if(hits.length)out.push(panel(`${moduleOf(c)?.name||s.one+'s'} (${hits.length})`,rowsOr(hits.slice(0,25).map(r=>`<li><span class="grow"><b>${esc(titleOf(c,r))}</b>${r.archived?' <span class="chip">archived</span>':''}</span>${c==='notes'?`<a class="btn sm" href="#notes/${r.id}">Open</a>`:btn('edit','Open','sm',`data-c="${c}" data-id="${r.id}"`)}</li>`),'')))});
+  return out.join('')||'<p class="muted">No matches.</p>'}
+P.search=()=>head('Search')+`<div class="row" style="margin-bottom:12px"><input type="search" id="gq" value="${esc(searchUi.q)}" placeholder="Search everything…" aria-label="Search everything" style="flex:1"><select id="gtype" aria-label="Type">${opt('','Everything',searchUi.type)}${['subjects','chapters','tasks','projects','notes','transactions','events','goals'].map(c=>opt(c,SCH[c].one+'s',searchUi.type)).join('')}${liveModules().map(m=>opt('m:'+m.id,m.name,searchUi.type)).join('')}</select></div><div class="stack" id="gres">${searchResults()}</div>`;
+
+/* ===== ARCHIVE & RECYCLE BIN ===== */
+P.bin=()=>tabbed('bin','Archive & Recycle Bin',[
+ ['deleted','Recently deleted',()=>{const items=everyColl().flatMap(c=>all(c).filter(r=>r.deletedAt).map(r=>({c,r}))).sort((a,b)=>b.r.deletedAt-a.r.deletedAt),mods=S.modules.filter(m=>m.deletedAt);
+   return panel(`Kept for ${S.settings.retention} days`,rowsOr([...mods.map(m=>`<li><span class="grow">${esc(m.icon)} <b>${esc(m.name)}</b> <span class="chip">module</span></span>${btn('modRestore','Restore','sm',`data-id="${m.id}"`)}${btn('modPurge','Delete forever','sm danger',`data-id="${m.id}"`)}</li>`),...items.slice(0,300).map(({c,r})=>`<li><span class="grow">${esc(titleOf(c,r))} <span class="chip">${esc(schema(c).one)}</span> <span class="small muted">${esc(fdate(iso(new Date(r.deletedAt))))}</span></span>${btn('restore','Restore','sm',`data-c="${c}" data-id="${r.id}"`)}${btn('purge','Delete forever','sm danger',`data-c="${c}" data-id="${r.id}"`)}</li>`)],'The recycle bin is empty.'),items.length+mods.length?btn('emptyBin','Empty bin','sm danger'):'')}],
+ ['archived','Archived',()=>{const items=everyColl().flatMap(c=>all(c).filter(r=>r.archived&&!r.deletedAt).map(r=>({c,r})));return panel('Archived records',rowsOr(items.map(({c,r})=>`<li><span class="grow">${esc(titleOf(c,r))} <span class="chip">${esc(schema(c).one)}</span></span>${btn('archive','Unarchive','sm',`data-c="${c}" data-id="${r.id}"`)}${btn('del','Delete','sm danger',`data-c="${c}" data-id="${r.id}"`)}</li>`),'Nothing archived.'))}]]);
+A.restore=el=>{restore(el.dataset.c,el.dataset.id);toast('Restored');render()};
+A.purge=el=>confirmBox('Permanently delete this item? This cannot be undone.',()=>purge(el.dataset.c,el.dataset.id),{ok:'Delete forever'});
+A.modRestore=el=>{delete S.modules.find(m=>m.id===el.dataset.id).deletedAt;save();render()};
+const dropModule=id=>{S.modules=S.modules.filter(m=>m.id!==id);delete S.records[id]};
+A.modPurge=el=>confirmBox('Permanently delete this module and all its records?',()=>{dropModule(el.dataset.id);save()},{ok:'Delete forever'});
+A.emptyBin=()=>confirmBox('Permanently delete everything in the recycle bin? This cannot be undone.',()=>{S.modules.filter(m=>m.deletedAt).map(m=>m.id).forEach(dropModule);everyColl().forEach(c=>{const a=all(c);for(let i=a.length-1;i>=0;i--)if(a[i].deletedAt)a.splice(i,1)});save()},{ok:'Empty bin'});
+
+/* ===== BACKUP & RESTORE ===== */
+const snapshots=()=>Object.keys(localStorage).filter(k=>/^lifehq\.(snapshot|premigration)\./.test(k)).sort().reverse();
+function snapshot(){try{Store.write(JSON.stringify(S),'lifehq.snapshot.'+Date.now());snapshots().filter(k=>k.startsWith('lifehq.snapshot.')).slice(3).forEach(k=>localStorage.removeItem(k));return true}catch(e){return false}}
+function exportAll(){const raw=locked?(Store.read()||''):JSON.stringify(S,null,2);download(`lifehq-backup-${today()}-${new Date().toTimeString().slice(0,8).replace(/:/g,'')}.json`,raw,'application/json');
+  if(!locked){S.meta.lastBackup=Date.now();save()}toast('Backup file downloaded — check your Downloads folder')}
+A.export=()=>{exportAll();render()};
+function applyImport(o,mode){
+  if(mode==='replace'){if(!locked&&!snapshot()&&!confirm('There is no room for an automatic restore point. A backup file will still be downloaded. Continue?'))return false;
+    exportAll();const prevLocked=locked;locked='';const prev=S;S=normalise(migrate(o));if(!save()){S=prev;locked=prevLocked;return false}return true}
+  snapshot();const inc=normalise(migrate(o));let n=0;
+  const merge=(into,from)=>{const ids=new Set(into.map(r=>r.id));from.forEach(r=>{if(!ids.has(r.id)){into.push(r);n++}})};
+  COLLS.forEach(c=>merge(S.data[c],inc.data[c]));merge(S.modules,inc.modules);merge(S.templates,inc.templates);Object.entries(inc.records).forEach(([k,v])=>merge(all('m:'+k),v));
+  Object.entries(inc.settings.lists).forEach(([k,v])=>v.forEach(x=>{const l=S.settings.lists[k];if(l&&!l.includes(x))l.push(x)}));
+  Object.entries(inc.settings.customFields).forEach(([c,fs])=>{const l=S.settings.customFields[c]=S.settings.customFields[c]||[];fs.forEach(f=>{if(!l.some(x=>x.k===f.k))l.push(f)})});
+  save();toast(n+' new item(s) added');return true}
+function importText(text){let o;try{o=JSON.parse(text)}catch(e){return openModal('Import failed','<p class="bad">That file is not valid JSON. Nothing was changed.</p>')}
+  const err=validateData(o);if(err)return openModal('Import failed',`<p class="bad">${esc(err)} Nothing was changed.</p>`);
+  const count=d=>Object.values(d||{}).reduce((t,a)=>t+a.length,0);
+  const m=openModal('Import backup',`<p>The file has <b>${count(o.data)+count(o.records)}</b> items and ${(o.modules||[]).length} custom module(s). You currently have <b>${count(S.data)+count(S.records)}</b> items.</p><p><b>Merge</b> adds items you do not have and never overwrites existing ones.<br><b>Replace</b> swaps everything for the file’s contents. A restore point and a backup file of your current data are made first.</p>`,
+    '<button type="button" class="btn" data-x>Cancel</button><button type="button" class="btn" data-m="merge">Merge</button><button type="button" class="btn danger" data-m="replace">Replace all</button>');
+  $$('[data-m]',m.el).forEach(b=>b.onclick=()=>{if(locked&&b.dataset.m==='merge')return toast('Saving is off: use Replace.');if(b.dataset.m==='replace'&&!confirm('Replace ALL current data with this backup?'))return;if(applyImport(o,b.dataset.m)){m.close(true);toast('Import complete');render()}})}
+A.restoreSnap=el=>confirmBox('Replace your current data with this restore point? Your current data is downloaded as a backup first.',()=>{try{const o=JSON.parse(Store.read(el.dataset.k)),er=validateData(o);if(er)return toast(er);if(applyImport(o,'replace'))toast('Restored')}catch(e){toast('That restore point is damaged.')}},{ok:'Restore'});
+A.delSnap=el=>confirmBox('Delete this restore point?',()=>localStorage.removeItem(el.dataset.k),{ok:'Delete'});
+A.wipe=()=>confirmBox('Erase ALL Life HQ data in this browser?\nA backup file is downloaded first.',()=>{const m=openModal('Type ERASE to confirm','<input name="w" aria-label="Type ERASE" autofocus>','<button type="submit" class="btn danger">Erase everything</button>');
+  $('form',m.el).addEventListener('submit',e=>{if(e.target.w.value!=='ERASE')return;exportAll();locked='';S=freshState();save();m.close(true);location.hash='home';applyTheme();render()})},{ok:'Continue'});
+
+/* ===== SETTINGS ===== */
+const NAV=[['home','🏠','Home Dashboard'],['study','🎓','Study Management'],['finance','💰','Finance Management'],['growth','🌱','Personal Development'],['projects','📁','Project Management'],['todo','☑','To-Do List'],['calendar','📅','Calendar & Planning'],['notes','🗒','Notes & Knowledge'],['inventory','📦','Personal Inventory'],['modules','🧩','Custom Modules']];
+function navItems(){const saved=S.settings.nav;return NAV.map(([id,ic,name],i)=>{const n=saved.find(x=>x.id===id);return {id,ic,name:n?.name||name,hidden:!!n?.hidden,order:n?n.order:i,open:!!n?.open}}).sort((a,b)=>a.order-b.order)}
+function setNav(id,patch){const items=navItems().map((n,i)=>({id:n.id,name:n.name,hidden:n.hidden,open:n.open,order:i}));Object.assign(items.find(x=>x.id===id),patch);S.settings.nav=items;save()}
+A.navMove=el=>{const a=navItems(),i=a.findIndex(x=>x.id===el.dataset.id),j=i+ +el.dataset.d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];S.settings.nav=a.map((n,k)=>({id:n.id,name:n.name,hidden:n.hidden,open:n.open,order:k}));save();render()};
+const sel=(k,opts)=>`<select data-set="${k}">${opts.map(([v,l])=>opt(String(v),l,String(S.settings[k]))).join('')}</select>`;
+const LIST_NAMES={priorities:'Priorities (lowest first)',taskStatuses:'Task statuses',taskCategories:'Task categories',taskLists:'Task lists',paymentMethods:'Payment methods',eventCategories:'Event categories',goalCategories:'Goal categories',assessmentTypes:'Assessment types',shoppingCategories:'Shopping categories',recordCategories:'Record categories'};
+const LIST_USE={priorities:[['tasks','priority'],['chapters','priority'],['assessments','priority'],['goals','priority'],['projects','priority'],['shopping','priority'],['wishlist','priority']],taskStatuses:[['tasks','status']],taskCategories:[['tasks','category']],taskLists:[['tasks','list']],paymentMethods:[['transactions','method']],eventCategories:[['events','category']],goalCategories:[['goals','category']],assessmentTypes:[['assessments','kind']],shoppingCategories:[['shopping','category']],recordCategories:[['records','category']]};
+A.listEdit=el=>{const k=el.dataset.k,isAcc=k==='accountTypes';const items=isAcc?S.settings.accountTypes:S.settings.lists[k].map(n=>({name:n}));
+  const row=x=>`<div class="subrow" data-old="${esc(x.name||'')}"><input type="text" value="${esc(x.name||'')}" aria-label="Name">${isAcc?`<label class="row small" style="flex-wrap:nowrap"><input type="checkbox" data-liq ${x.liquid?'checked':''}>spendable</label><label class="row small" style="flex-wrap:nowrap"><input type="checkbox" data-lia ${x.liability?'checked':''}>debt</label>`:''}${k==='taskStatuses'?`<label class="row small" style="flex-wrap:nowrap"><input type="radio" name="done" ${x.name===S.settings.doneStatus?'checked':''}>done</label>`:''}<button type="button" class="btn sm" data-up aria-label="Move up">↑</button><button type="button" class="btn sm" data-del aria-label="Remove">✕</button></div>`;
+  const m=openModal(isAcc?'Account types':LIST_NAMES[k],`<div data-rows>${items.map(row).join('')}</div><button type="button" class="btn sm" data-new>＋ Add</button><div class="err"></div>`,'<button type="submit" class="btn primary">Save</button>',o=>o.addEventListener('click',e=>{if(e.target.closest('[data-new]')){$('[data-rows]',o).insertAdjacentHTML('beforeend',row({liquid:true}))}if(e.target.closest('[data-del]'))e.target.closest('.subrow').remove();const u=e.target.closest('[data-up]');if(u){const r=u.closest('.subrow');r.previousElementSibling?.before(r)}}));
+  $('form',m.el).addEventListener('submit',()=>{const rows=$$('.subrow',m.el).map(r=>({old:r.dataset.old,name:$('input[type=text]',r).value.trim(),liquid:$('[data-liq]',r)?.checked,liability:$('[data-lia]',r)?.checked,done:$('[type=radio]',r)?.checked})).filter(r=>r.name);
+    const er=$('.err',m.el);if(!rows.length)return er.textContent='Keep at least one.';if(new Set(rows.map(r=>r.name)).size!==rows.length)return er.textContent='Names must be different.';
+    /* renaming carries through to existing records (computed first, so swapping two names is safe) */
+    const ren=new Map(rows.filter(r=>r.old&&r.old!==r.name).map(r=>[r.old,r.name]));
+    (isAcc?[['accounts','type']]:LIST_USE[k]).forEach(([c,f])=>all(c).forEach(x=>{if(ren.has(x[f]))x[f]=ren.get(x[f])}));
+    if(isAcc)S.settings.accountTypes=rows.map(r=>({name:r.name,liquid:r.liquid,liability:r.liability}));else S.settings.lists[k]=rows.map(r=>r.name);
+    if(k==='taskStatuses')S.settings.doneStatus=(rows.find(r=>r.done)||rows.at(-1)).name;
+    save();m.close(true);toast('Saved');render()})};
+A.fieldsEdit=el=>{const c=el.dataset.c,cur=S.settings.customFields[c]||[];
+  const m=openModal('Custom fields: '+SCH[c].one,`<div data-fields>${cur.map(fieldRow).join('')}</div><button type="button" class="btn sm" data-newfield>＋ Add field</button><div class="err"></div>`,'<button type="submit" class="btn primary">Save</button>',wireFields);
+  $('form',m.el).addEventListener('submit',()=>{const f=readFields(m.el);if(f.some(x=>!x.l))return $('.err',m.el).textContent='Every field needs a name.';
+    const go=()=>{S.settings.customFields[c]=f.map(x=>({...x,k:x.k.startsWith('cf_')?x.k:'cf_'+x.k}));save();m.close(true);toast('Fields saved');render()};
+    if(cur.some(x=>!f.some(y=>y.k===x.k)))confirmBox('Removed fields will be hidden. Their stored values stay in your data. Continue?',go);else go()})};
+function dataTab(){const used=Object.keys(localStorage).filter(k=>k.startsWith('lifehq.')).reduce((t,k)=>t+(localStorage.getItem(k)||'').length*2,0);
+  return panel('Saving and storage',`<p>Changes save automatically to this browser.<br>Last saved: <b>${S.meta.savedAt?new Date(S.meta.savedAt).toLocaleString():'—'}</b><br>Last backup file: <b class="${S.meta.lastBackup?'':'warn'}">${S.meta.lastBackup?new Date(S.meta.lastBackup).toLocaleString():'never'}</b><br>Storage used: <b>${(used/1048576).toFixed(2)} MB</b> (browsers usually allow about 5–10 MB)</p><p class="small muted">Data does not sync between devices. To move it, export here and import on the other device.</p>`)+
+  panel('Backup and restore',`<div class="row">${btn('export','⬇ Export full backup (JSON)','primary')}<label class="btn">⬆ Import backup<input type="file" id="importFile" accept=".json,application/json" hidden></label>${btn('txCsv','Export transactions (CSV)')}</div>`)+
+  panel('Restore points (made automatically before imports)',rowsOr(snapshots().map(k=>`<li><span class="grow">${new Date(+k.split('.')[2]>1e6?+k.split('.')[2]:0).toLocaleString()}</span>${btn('restoreSnap','Restore','sm',`data-k="${k}"`)}${btn('delSnap','✕','sm',`data-k="${k}" aria-label="Delete"`)}</li>`),'None yet.'))+
+  panel('Danger zone',btn('wipe','Erase all data','danger'))}
+A.txCsv=()=>csvDownload('transactions',txns().sort((a,b)=>a.date<b.date?-1:1));
+P.settings=()=>tabbed('settings','Settings',[
+ ['general','General',()=>panel('Appearance',`<div class="form"><label class="field"><span>Theme</span>${sel('theme',[['light','Light'],['dark','Dark']])}</label><div class="field"><span>Accent colour</span><div class="swatches">${['#5b5bd6','#0ea5e9','#0f9d74','#e5484d','#d97706','#c026d3','#334155'].map(c=>`<button type="button" class="swatch ${S.settings.accent.toLowerCase()===c?'on':''}" style="background:${c}" data-act="accent" data-c="${c}" aria-label="Accent ${c}"></button>`).join('')}<input type="color" data-set="accent" value="${safeColor(S.settings.accent)}" aria-label="Custom colour" style="width:44px"></div></div><label class="field"><span>Interface density</span>${sel('density',[['compact','Compact'],['normal','Normal'],['spacious','Spacious']])}</label><label class="field"><span>Font size</span>${sel('fontSize',[[13,'Small'],[15,'Medium'],[17,'Large'],[19,'Extra large']])}</label></div>`)+
+   panel('Regional and data',`<div class="form"><label class="field"><span>Main currency</span><input data-set="currency" value="${esc(S.settings.currency)}" maxlength="6"></label><label class="field"><span>Date format</span>${sel('dateFormat',['D MMM YYYY','DD/MM/YYYY','MM/DD/YYYY','YYYY-MM-DD'].map(x=>[x,x]))}</label><label class="field full"><span>Exchange rates: one per line, e.g. USD=4.40 (value of 1 unit in your main currency)</span><textarea data-rates>${esc(Object.entries(S.settings.rates).map(([k,v])=>k+'='+v).join('\n'))}</textarea></label><label class="field"><span>Recycle bin retention (days)</span>${sel('retention',[7,30,90,365].map(x=>[x,x+' days']))}</label></div>`)],
+ ['nav','Navigation',()=>panel('Modules in the sidebar',`<ul class="plain">${navItems().map(n=>`<li><input type="checkbox" data-navshow="${n.id}" ${n.hidden?'':'checked'} aria-label="Show"><span class="ic">${n.ic}</span><input type="text" data-navname="${n.id}" value="${esc(n.name)}" aria-label="Name" class="grow">${btn('navMove','↑','sm',`data-id="${n.id}" data-d="-1" aria-label="Move up"`)}${btn('navMove','↓','sm',`data-id="${n.id}" data-d="1" aria-label="Move down"`)}</li>`).join('')}</ul><label class="row"><input type="checkbox" data-set="collapseDefault" ${S.settings.collapseDefault?'checked':''}> Start with the sidebar collapsed</label><p class="small muted">Section tabs inside each module can be hidden and renamed with its “Sections” button.</p>`)],
+ ['dash','Dashboard',()=>panel('Dashboard widgets','<p>Add, remove, move, resize, hide and configure widgets directly on the dashboard.</p>'+btn('goDash','Customise dashboard','primary'))],
+ ['lists','Categories & labels',()=>panel('Editable lists',`<div class="row">${Object.entries(LIST_NAMES).map(([k,l])=>btn('listEdit',esc(l),'',`data-k="${k}"`)).join('')}${btn('listEdit','Account types','','data-k="accountTypes"')}</div><p><a href="#finance/categories">Manage finance categories and subcategories →</a></p>`)],
+ ['fields','Custom fields',()=>panel('Add your own fields to any record type',`<div class="row">${['tasks','subjects','chapters','assessments','sessions','accounts','transactions','budgets','savings','recurring','goals','habits','challenges','projects','events','notes','shopping','wishlist','records'].map(c=>btn('fieldsEdit',SCH[c].one+((S.settings.customFields[c]||[]).length?' ('+S.settings.customFields[c].length+')':''),'',`data-c="${c}"`)).join('')}</div><p><a href="#modules">Manage module templates →</a></p>`)],
+ ['data','Data',dataTab],
+ ['help','Help',helpTab]]);
+A.accent=el=>{S.settings.accent=el.dataset.c;save();applyTheme();render()};
+A.goDash=()=>{editDash=true;location.hash='home'};
+function helpTab(){return panel('How to use Life HQ',`<h3>Opening</h3><p>Double-click index.html (or right-click → Open with → Google Chrome). No installation or internet needed. Keep the file in the same place: moving or renaming it can make some browsers show empty data (restore from a backup if so).</p>
+ <h3>Automatic saving</h3><p>Every change is saved in this browser straight away; the time appears at the top right. Clearing browsing data erases it, and private windows do not keep it.</p>
+ <h3>Backups</h3><p>Settings → Data → Export. Do this weekly and keep the file somewhere safe. To restore, choose Import backup and pick Merge or Replace.</p>
+ <h3>Shortcuts</h3><p><b>Q</b> or <b>N</b>: quick add task · <b>/</b>: search · <b>Ctrl/⌘ + Enter</b>: save the open form · <b>Esc</b>: close</p>`)}
+
+/* ===== APP SHELL: theme, navigation, quick add, events ===== */
+function applyTheme(){const s=S.settings,r=document.documentElement;r.dataset.theme=s.theme;r.dataset.density=s.density;r.style.setProperty('--accent',safeColor(s.accent));r.style.setProperty('--fs',(Number(s.fontSize)||15)+'px')}
+const link=(href,ic,name,on)=>`<a href="#${href}" class="${on?'active':''}" title="${esc(name)}" ${on?'aria-current="page"':''}><span class="ic">${esc(ic)}</span><span class="lbl">${esc(name)}</span></a>`;
+function renderNav(){const path=route.join('/');
+  const subs={study:[['overview','Progress'],['subjects','Subjects'],['assessments','Assessments'],['planner','Planner']],finance:[['overview','Overview'],['transactions','Transactions'],['accounts','Accounts'],['budgets','Budgets'],['savings','Savings']],growth:[['goals','Goals'],['habits','Habits'],['challenges','Challenges']],projects:[['all','Projects'],['board','Kanban board']],inventory:[['shopping','Shopping list'],['wishlist','Wishlist'],['memberships','Memberships'],['records','Records']],modules:liveModules().map(m=>['m/'+m.id,m.name,m.icon])};
+  $('#nav').innerHTML=navItems().filter(n=>!n.hidden).map(n=>{const kids=(subs[n.id]||[]).filter(k=>!(S.settings.hiddenTabs[n.id]||[]).includes(k[0]));const open=n.open||(n.id==='modules'&&kids.length)||(route[0]===n.id&&kids.length);
+    return `<div class="navrow">${link(n.id,n.ic,n.name,route[0]===n.id||(n.id==='modules'&&route[0]==='m'))}${kids.length?`<button data-act="navOpen" data-id="${n.id}" aria-label="Expand ${esc(n.name)}" aria-expanded="${!!open}">${open?'▾':'▸'}</button>`:''}</div>${open&&kids.length?`<div class="sub">${kids.map(k=>{const href=n.id==='modules'?k[0]:n.id+'/'+k[0];return `<a href="#${href}" class="${path===href?'active':''}">${esc(n.id==='modules'?(k[2]+' '+k[1]):tabName(n.id,k[0],k[1]))}</a>`}).join('')}</div>`:''}`}).join('')+'<hr style="border:0;border-top:1px solid var(--line)">'+link('bin','🗑','Archive & Bin',route[0]==='bin')+link('settings','⚙','Settings',route[0]==='settings')}
+A.navOpen=el=>{const n=navItems().find(x=>x.id===el.dataset.id);setNav(n.id,{open:el.getAttribute('aria-expanded')!=='true'});renderNav()};
+A.menu=()=>document.body.classList.toggle('navopen');
+A.collapse=()=>{S.settings.collapsed=!S.settings.collapsed;document.body.classList.toggle('collapsed',S.settings.collapsed);save()};
+function render(){
+  flushNote();
+  route=location.hash.slice(1).split('/');if(!P[route[0]])route=['home'];
+  for(const k in lists)delete lists[k];
+  const y=window.scrollY;let html;
+  try{html=P[route[0]]()}catch(e){console.error(e);html=head('Something went wrong')+`<p>This page could not be shown: ${esc(e.message)}. Your data is unchanged. Export a backup from <a href="#settings/data">Settings</a>.</p>`}
+  $('#view').innerHTML=html;renderNav();paintStatus();
+  const n=notifications().length;$('#bell').textContent='🔔'+(n?' '+n:'');window.scrollTo(0,y)}
+/* Quick Add: opens on top of the current page; saving never navigates away. */
+const QUICK=['tasks','transactions','notes','events','sessions','goals','projects'];
+function quickAdd(c='tasks'){const preset={};
+  if(c==='tasks'){const mod={study:'Study',finance:'Finance',growth:'Personal Development',projects:'Projects',calendar:'Calendar',notes:'Notes',inventory:'Inventory'}[route[0]];if(route[0]==='m')preset.module=S.modules.find(m=>m.id===route[1])?.name||'';else if(mod)preset.module=mod;
+    if(route[1]==='view')preset.project=route[2];if(route[1]==='subject')preset.subject=route[2];if(route[0]==='todo'&&taskListFilter)preset.list=taskListFilter}
+  const s=schema(c),vals=defaults(c,preset);
+  openModal('Quick add',`<div class="row" role="tablist" style="margin-bottom:10px">${QUICK.map(k=>`<button type="button" class="btn sm ${k===c?'on':''}" data-q="${k}" role="tab" aria-selected="${k===c}">${esc(SCH[k].one)}</button>`).join('')}</div>${fieldsHtml(c,vals)}`,
+    `<span class="small muted" style="margin-right:auto">Ctrl/⌘+Enter to save · Esc to close</span><button type="button" class="btn" data-x>Cancel</button><button type="submit" class="btn primary">Save ${c==='tasks'?'Task':esc(s.one)}</button>`,(o,m)=>{
+    wireForm(o,c);$('[data-f="'+titleKey(c)+'"] input',o)?.focus();$('[data-f="'+titleKey(c)+'"] input',o)?.setAttribute('autofocus','');
+    $$('[data-q]',o).forEach(b=>b.onclick=()=>{if(m.dirty&&!confirm('Switch type and discard what you typed?'))return;m.close(true);quickAdd(b.dataset.q)});
+    $('form',o).addEventListener('submit',()=>{if(saveRecord(c,o)){m.close(true);toast(`✓ ${s.one} saved`);render()}})})}
+A.quick=el=>quickAdd(el.dataset.c);
+A.fab=()=>quickAdd('tasks');
+
+function init(){
+  load();
+  if(!locked){const p=purgeExpired(),n=autoPost();if(p)setTimeout(()=>toast(p+' item(s) older than the retention period were removed from the bin'),300);if(n)setTimeout(()=>toast(n+' recurring transaction(s) recorded'),300)}
+  if(S.settings.collapseDefault)S.settings.collapsed=true;
+  applyTheme();document.body.classList.toggle('collapsed',S.settings.collapsed);
+  document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');
+    if(e.target.closest('.scrim')||e.target.closest('aside a'))document.body.classList.remove('navopen');
+    if(!el||!A[el.dataset.act])return;
+    if(el.dataset.act==='calNew'&&e.target.closest('.ev'))return;
+    A[el.dataset.act](el,e)});
+  document.addEventListener('submit',e=>{if(e.target.id==='quicknote'){e.preventDefault();const t=$('#qn').value.trim();if(!t)return toast('Type something first');put('notes',{title:t.slice(0,60),text:t,html:esc(t),tags:'',folder:noteUi.folder});toast('Note saved');render()}
+    if(e.target.id==='topsearch'){e.preventDefault()}});
+  document.addEventListener('input',e=>{const t=e.target,box=t.closest('[data-list]');
+    if(box&&t.matches('[data-q]')){const l=lists[box.dataset.list];l.u.q=t.value;refreshList(box.dataset.list)}
+    if(t.id==='gq'){searchUi.q=t.value;$('#gres').innerHTML=searchResults()}
+    if(t.id==='top'){searchUi.q=t.value;if(route[0]!=='search')location.hash='search';else{$('#gq').value=t.value;$('#gres').innerHTML=searchResults()}}
+    if(t.id==='nsearch'){noteUi.q=t.value;$('#nlist').innerHTML=noteList()}
+    if(['neditor','ntitle','ntags'].includes(t.id))saveNoteSoon()});
+  document.addEventListener('change',e=>{const t=e.target,box=t.closest('[data-list]');
+    if(box){const l=lists[box.dataset.list];
+      if(t.matches('[data-fl]')){l.u.f[t.dataset.fl]=t.value;refreshList(box.dataset.list)}
+      else if(t.matches('[data-sort]')){l.V.sort=t.value;save();render()}
+      else if(t.matches('[data-mode]')){l.V.mode=t.value;save();render()}
+      else if(t.matches('[data-arch]')){l.u.arch=t.checked;refreshList(box.dataset.list)}}
+    if(t.matches('[data-setk]')){put(t.dataset.c,{[t.dataset.setk]:t.value},t.dataset.id);render()}
+    if(t.dataset.fin){fin[t.dataset.fin]=t.value;render()}
+    if(t.id==='gtype'){searchUi.type=t.value;$('#gres').innerHTML=searchResults()}
+    if(t.id==='narch'){noteUi.arch=t.checked;render()}
+    if(t.id==='nfolder'||t.id==='npin'){saveNoteSoon();flushNote()}
+    if(t.dataset.set){const k=t.dataset.set;let v=t.type==='checkbox'?t.checked:t.value.trim();if(['fontSize','retention'].includes(k))v=Number(v);if(k==='currency'&&!v)return render();
+      if(k==='currency'){const old=S.settings.currency;if(!confirm('Change the main currency label? Amounts are not converted.'))return render();kept('accounts').filter(a=>a.currency===old).forEach(a=>a.currency=v)}
+      S.settings[k]=v;save();applyTheme();render()}
+    if(t.matches('[data-rates]')){const r={};const bad=[];t.value.split('\n').filter(x=>x.trim()).forEach(line=>{const m=line.match(/^\s*([^=]+?)\s*=\s*(\d+(\.\d+)?)\s*$/);if(m&&+m[2]>0)r[m[1]]=+m[2];else bad.push(line)});if(bad.length)return toast('Check this line: '+bad[0]);S.settings.rates=r;save();toast('Rates saved')}
+    if(t.dataset.navshow){setNav(t.dataset.navshow,{hidden:!t.checked});render()}
+    if(t.dataset.navname){setNav(t.dataset.navname,{name:t.value.trim()});render()}
+    if(t.id==='importFile'&&t.files[0]){const f=t.files[0];t.value='';if(f.size>30e6)return toast('That file is too large.');f.text().then(importText)}});
+  document.addEventListener('keydown',e=>{const m=modals.at(-1),typing=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable;
+    if(m){if(e.key==='Escape'){e.preventDefault();m.close()}
+      else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('form',m.el).requestSubmit()}
+      else if(e.key==='Tab'){const f=$$('button,input,select,textarea,a[href]',m.el).filter(x=>x.offsetParent);const a=f[0],z=f.at(-1);if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}return}
+    if(e.key==='Escape')document.body.classList.remove('navopen');
+    if(typing||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.key==='q'||e.key==='n'){e.preventDefault();quickAdd('tasks')}
+    if(e.key==='/'){e.preventDefault();$('#top').focus()}});
+  /* drag and drop: kanban columns and calendar days */
+  document.addEventListener('dragstart',e=>{const d=e.target.closest?.('[data-drag],[data-ev]');if(d)e.dataTransfer.setData('text/plain',d.dataset.ev||d.dataset.drag)});
+  document.addEventListener('dragover',e=>{if(e.target.closest?.('[data-drop],[data-day]'))e.preventDefault()});
+  document.addEventListener('drop',e=>{const col=e.target.closest?.('[data-drop]'),day=e.target.closest?.('[data-day]');if(!col&&!day)return;e.preventDefault();const data=e.dataTransfer.getData('text/plain');
+    if(day&&data.includes('|'))moveEvent(data,day.dataset.day);
+    else if(col&&byId(col.dataset.c,data)){put(col.dataset.c,{[col.dataset.k]:col.dataset.drop},data);render()}});
+  addEventListener('hashchange',()=>{flushNote();modals.slice().forEach(m=>m.close(true));render();window.scrollTo(0,0)});
+  addEventListener('pagehide',flushNote);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushNote()});
+  /* another tab changed the data: reload it so this tab never overwrites newer work */
+  addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){noteTimer&&clearTimeout(noteTimer);noteTimer=0;load();applyTheme();render()}});
+  setInterval(()=>{const c=$('#clock');if(c)c.textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})},1000);
+  render()}
+init();
+
+})();
+</script>
+<script>
+if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js');navigator.storage?.persist?.()}
+</script>
+</body>
+</html>
